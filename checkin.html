@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0B0B0B">
+<title>Goli Gala · Door check-in</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="gala.css">
+</head>
+<body>
+<main class="wrap">
+  <p class="eyebrow">Door check-in</p>
+  <h1>GOLI GALA</h1>
+
+  <form id="gate" class="hide" novalidate>
+    <div class="q">
+      <label class="t" for="pin">Staff PIN</label>
+      <input type="password" id="pin" inputmode="numeric" autocomplete="off" placeholder="6 digits">
+    </div>
+    <button class="yes" type="submit">Unlock</button>
+    <p class="err" id="gerr" role="alert"></p>
+  </form>
+
+  <section id="desk" class="hide">
+    <p class="stat" id="stat" aria-live="polite">&nbsp;</p>
+    <div class="q">
+      <label class="t" for="find">Find a guest</label>
+      <input type="search" id="find" autocomplete="off" placeholder="Start typing a name">
+    </div>
+    <p class="err" id="derr" role="alert"></p>
+    <div id="list" aria-live="polite"></div>
+    <div class="links"><button class="link" id="lock">Lock this device</button></div>
+  </section>
+
+  <p class="foot">Goli Nutrition</p>
+</main>
+
+<script src="config.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var API = window.GALA_API, pin = '', timer = null, seq = 0;
+  var show = function (el, on) { el.classList.toggle('hide', !on); };
+  try { pin = sessionStorage.getItem('galaPin') || ''; } catch (e) {}
+
+  function call(body) {
+    body.action = 'door'; body.pin = pin;
+    return fetch(API, { method: 'POST', body: JSON.stringify(body) }).then(function (r) { return r.json(); });
+  }
+  function scanned() { var h = location.hash.replace('#', ''); return /^[a-f0-9]{20}$/.test(h) ? h : ''; }
+
+  function unlock() {
+    $('gerr').textContent = '';
+    return call(scanned() ? { token: scanned() } : { q: '' }).then(function (r) {
+      if (!r.ok) {
+        pin = ''; try { sessionStorage.removeItem('galaPin'); } catch (e) {}
+        show($('gate'), true); show($('desk'), false);
+        if (r.error === 'pin' && $('pin').value) $('gerr').textContent = 'That PIN isn’t right. Try again.';
+        return;
+      }
+      try { sessionStorage.setItem('galaPin', pin); } catch (e) {}
+      show($('gate'), false); show($('desk'), true);
+      render(r);
+      if (!scanned()) $('find').focus();
+    }).catch(function () { show($('gate'), true); $('gerr').textContent = 'No connection. Try again.'; });
+  }
+
+  $('gate').addEventListener('submit', function (e) {
+    e.preventDefault();
+    pin = $('pin').value.trim();
+    if (!pin) { $('gerr').textContent = 'Enter the staff PIN first.'; return; }
+    unlock();
+  });
+  $('pin').addEventListener('input', function () { $('gerr').textContent = ''; });
+  $('lock').addEventListener('click', function () { pin = ''; try { sessionStorage.removeItem('galaPin'); } catch (e) {} $('pin').value = ''; show($('desk'), false); show($('gate'), true); });
+
+  $('find').addEventListener('input', function () {
+    clearTimeout(timer); $('derr').textContent = '';
+    var q = $('find').value.trim(), mine = ++seq;
+    if (q.length < 2) { $('list').textContent = ''; return; }
+    timer = setTimeout(function () {
+      call({ q: q }).then(function (r) { if (mine === seq && r.ok) render(r, q); }).catch(function () { $('derr').textContent = 'No connection. Try again.'; });
+    }, 300);
+  });
+  window.addEventListener('hashchange', function () { if (pin && scanned()) call({ token: scanned() }).then(render); });
+
+  function stats(s) { if (s) $('stat').textContent = s.arrived + ' arrived of ' + s.attending + ' attending'; }
+
+  function render(r, q) {
+    stats(r.stats);
+    var list = $('list'); list.textContent = '';
+    if (!r.guests.length) {
+      if (q || scanned()) { var p = document.createElement('p'); p.className = 'lead'; p.textContent = q ? 'No guest matches “' + q + '”.' : 'That code isn’t on the guest list.'; list.appendChild(p); }
+      return;
+    }
+    r.guests.forEach(function (g) { list.appendChild(card(g)); });
+  }
+
+  function card(g) {
+    var el = document.createElement('div'); el.className = 'g' + (g.checked ? ' in' : '');
+    var h = document.createElement('h3'); h.textContent = g.name;
+    var tag = document.createElement('span');
+    tag.className = 'tag ' + (g.checked ? 'c' : g.rsvp === 'Attending' ? 'a' : g.rsvp === 'Declined' ? 'd' : 'n');
+    tag.textContent = g.checked ? 'Checked in' : g.rsvp || 'No reply';
+    h.appendChild(tag); el.appendChild(h);
+    var meta = document.createElement('p'); meta.className = 'meta';
+    Object.keys(g.answers || {}).forEach(function (k) {
+      if (!g.answers[k]) return;
+      var b = document.createElement('b'); b.textContent = k + ': ';
+      meta.appendChild(b); meta.appendChild(document.createTextNode(g.answers[k] + '  '));
+    });
+    if (g.note) meta.appendChild(document.createTextNode('“' + g.note + '”'));
+    if (!meta.childNodes.length) meta.textContent = g.rsvp === 'Attending' ? 'No extra details' : 'Has not accepted';
+    el.appendChild(meta);
+    var btn = document.createElement('button');
+    btn.className = g.checked ? 'no' : 'yes'; btn.textContent = g.checked ? 'Undo check-in' : 'Check in';
+    btn.addEventListener('click', function () {
+      btn.disabled = true; btn.textContent = 'Saving…';
+      call({ op: 'mark', token: g.token, undo: g.checked }).then(function (r) {
+        if (!r.ok) throw 0;
+        stats(r.stats); el.replaceWith(card(r.guest));
+      }).catch(function () { btn.disabled = false; btn.textContent = g.checked ? 'Undo check-in' : 'Check in'; $('derr').textContent = 'That didn’t save. Try again.'; });
+    });
+    el.appendChild(btn);
+    return el;
+  }
+
+  if (pin) unlock(); else show($('gate'), true);
+})();
+</script>
+</body>
+</html>

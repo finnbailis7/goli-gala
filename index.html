@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0B0B0B">
+<title>Goli Gala · Invitation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="gala.css">
+</head>
+<body>
+<main class="wrap" id="app">
+  <p class="banner hide" id="banner">Preview. Nothing here is recorded.</p>
+  <p class="eyebrow" id="edition">The Second Annual</p>
+  <h1 id="event">GOLI GALA</h1>
+
+  <div id="invite">
+    <div class="stage" id="stage" role="button" tabindex="0" aria-label="Open your invitation">
+      <img alt="" src="sealed.jpg">
+      <video id="vid" muted playsinline preload="auto"></video>
+    </div>
+    <p class="hint" id="hint">Preparing your invitation…</p>
+
+    <section class="reveal" id="rest">
+      <p class="name" id="name"></p>
+      <p class="lead">You’re invited</p>
+      <div class="rule"></div>
+      <dl>
+        <div><dt>Date</dt><dd id="date"></dd></div>
+        <div><dt>Time</dt><dd id="time"></dd></div>
+        <div><dt>Venue</dt><dd><span id="venue"></span><small id="city"></small></dd></div>
+        <div><dt>Attire</dt><dd id="attire"></dd></div>
+      </dl>
+
+      <div class="card">
+        <div id="ask">
+          <h2>Please RSVP here</h2>
+          <p class="hide" id="by"></p>
+          <button class="yes" id="yes">Accept</button>
+          <button class="no" id="no">Regretfully decline</button>
+        </div>
+        <form class="hide" id="details" novalidate>
+          <h2>A few details</h2>
+          <div id="questions"></div>
+          <div class="q">
+            <label class="t" for="note">Anything else for the hosts (optional)</label>
+            <textarea id="note" rows="2" maxlength="500"></textarea>
+          </div>
+          <button class="yes" type="submit" id="confirm">Confirm</button>
+          <div class="links"><button class="link" type="button" id="back">Back</button></div>
+        </form>
+        <p class="err" id="err" role="alert"></p>
+        <div class="hide" id="done" aria-live="polite">
+          <h2 id="dh"></h2>
+          <p id="dp"></p>
+          <div class="hide" id="pass">
+            <p class="qrcap">Show this at the door</p>
+            <div class="qr" id="qr" role="img" aria-label="Your check-in code"></div>
+          </div>
+          <div class="links">
+            <a id="cal" target="_blank" rel="noopener" href="#">Add to calendar</a><span id="sep"> &nbsp;·&nbsp; </span><button class="link" id="change">Change my reply</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <p class="lead hide" id="gone">This invitation link isn’t active. Use the link in your invitation email, or reply to it and we’ll help.</p>
+  <p class="foot" id="host">Goli Nutrition</p>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="config.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var qs = new URLSearchParams(location.search);
+  var token = qs.get('t') || '', preview = qs.get('preview') === '1', want = qs.get('r');
+  var API = window.GALA_API, D = null, ready = false, opened = false;
+  var stage = $('stage'), vid = $('vid'), hint = $('hint'), rest = $('rest');
+  var show = function (el, on) { el.classList.toggle('hide', !on); };
+
+  if (preview) show($('banner'), true);
+  if (!/^[a-f0-9]{20}$/.test(token)) return gone();
+
+  function gone() { show($('invite'), false); show($('gone'), true); $('app').classList.add('gone'); }
+  function showRest() { rest.classList.add('on'); }
+
+  function open() {
+    if (opened && !vid.ended) return;
+    if (!ready) { showRest(); return; }
+    opened = true;
+    stage.classList.add('playing');
+    hint.classList.remove('pulse'); hint.style.opacity = '0';
+    vid.currentTime = 0;
+    var p = vid.play();
+    if (p && p.catch) p.catch(showRest);
+    setTimeout(showRest, 4300);
+  }
+  stage.addEventListener('click', open);
+  stage.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+  vid.addEventListener('ended', showRest);
+
+  fetch(API + '?api=guest&t=' + token + (preview ? '&preview=1' : ''))
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      if (!d.ok) return gone();
+      D = d; fill();
+      if (want === 'yes' || want === 'no') { showRest(); choose(want); }
+      else if (d.rsvp) showDone(d.rsvp);
+      return fetch(API + '?api=video&t=' + token).then(function (r) { return r.json(); }).then(function (v) {
+        if (!v.ok) throw 0;
+        var b = atob(v.data), n = b.length, u = new Uint8Array(n);
+        for (var i = 0; i < n; i++) u[i] = b.charCodeAt(i);
+        vid.src = URL.createObjectURL(new Blob([u], { type: v.type }));
+        ready = true;
+        if (!opened) { hint.textContent = 'Tap the seal to open your invitation'; hint.classList.add('pulse'); }
+      }).catch(function () { hint.textContent = ''; showRest(); });
+    })
+    .catch(function () { hint.textContent = 'We couldn’t load your invitation. Check your connection and refresh.'; });
+
+  setTimeout(function () { if (D && !ready && !opened) showRest(); }, 6000);
+
+  function fill() {
+    var e = D.event;
+    document.title = e.name + ' · Invitation';
+    $('edition').textContent = e.edition; $('event').textContent = e.name.toUpperCase();
+    $('name').textContent = D.name;
+    $('date').textContent = e.date; $('time').textContent = e.time; $('venue').textContent = e.venue; $('city').textContent = e.city; $('attire').textContent = e.attire;
+    $('host').textContent = e.host;
+    if (e.by) { $('by').textContent = 'By ' + e.by; show($('by'), true); }
+    $('cal').href = D.cal;
+    $('note').value = D.note || '';
+    var box = $('questions');
+    D.questions.forEach(function (q, i) {
+      var cur = (D.answers || {})[q.q] || '', el;
+      if (q.type === 'choice') {
+        el = document.createElement('fieldset'); el.className = 'q';
+        var lg = document.createElement('legend'); lg.textContent = q.q; el.appendChild(lg);
+        var pills = document.createElement('div'); pills.className = 'pills';
+        q.options.forEach(function (o) {
+          var l = document.createElement('label'), inp = document.createElement('input'), s = document.createElement('span');
+          inp.type = 'radio'; inp.name = 'q' + i; inp.value = o; inp.checked = o === cur; s.textContent = o;
+          l.appendChild(inp); l.appendChild(s); pills.appendChild(l);
+        });
+        el.appendChild(pills);
+      } else {
+        el = document.createElement('div'); el.className = 'q';
+        var lb = document.createElement('label'); lb.className = 't'; lb.htmlFor = 'q' + i; lb.textContent = q.q + ' (optional)';
+        var ta = document.createElement('input'); ta.type = 'text'; ta.id = 'q' + i; ta.maxLength = 300; ta.value = cur;
+        el.appendChild(lb); el.appendChild(ta);
+      }
+      box.appendChild(el);
+    });
+  }
+
+  var ask = $('ask'), details = $('details'), done = $('done'), err = $('err');
+  function step(el) { [ask, details, done].forEach(function (x) { show(x, x === el); }); err.textContent = ''; }
+
+  function choose(a) {
+    if (a === 'yes') { step(details); return; }
+    send('no', $('no'));
+  }
+  $('yes').addEventListener('click', function () { choose('yes'); });
+  $('no').addEventListener('click', function () { choose('no'); });
+  $('back').addEventListener('click', function () { step(ask); });
+  $('change').addEventListener('click', function () { step(ask); });
+  $('note').addEventListener('input', function () { err.textContent = ''; });
+  $('questions').addEventListener('input', function () { err.textContent = ''; });
+
+  details.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var answers = {}, missing = '';
+    D.questions.forEach(function (q, i) {
+      if (q.type === 'choice') {
+        var c = details.querySelector('input[name="q' + i + '"]:checked');
+        if (c) answers[q.q] = c.value; else if (!missing) missing = q.q;
+      } else answers[q.q] = $('q' + i).value.trim();
+    });
+    if (missing) { err.textContent = 'Choose an option for “' + missing + '” first.'; return; }
+    send('yes', $('confirm'), answers);
+  });
+
+  function send(a, btn, answers) {
+    err.textContent = '';
+    var label = btn.textContent, all = document.querySelectorAll('.card button');
+    all.forEach(function (b) { b.disabled = true; });
+    btn.textContent = 'Sending…';
+    var finish = function () { all.forEach(function (b) { b.disabled = false; }); btn.textContent = label; };
+    fetch(API, { method: 'POST', body: JSON.stringify({ action: 'rsvp', token: token, answer: a, note: a === 'yes' ? $('note').value : '', answers: answers || {}, preview: preview }) })
+      .then(function (r) { return r.json(); })
+      .then(function (r) { finish(); if (!r.ok) throw 0; showDone(r.rsvp); })
+      .catch(function () { finish(); err.textContent = 'That didn’t go through. Try again.'; });
+  }
+
+  function showDone(v) {
+    var y = v === 'Attending', e = D.event;
+    step(done);
+    $('dh').textContent = y ? 'We look forward to seeing you, ' + D.first + '.' : 'You will be missed, ' + D.first + '.';
+    $('dp').textContent = y ? e.date + ' · ' + e.time + ' · ' + e.venue : 'Thank you for letting us know.';
+    show($('cal'), y); show($('sep'), y); show($('pass'), y);
+    if (y && window.QRCode && !$('qr').firstChild) {
+      new QRCode($('qr'), { text: new URL('checkin.html', location.href).href.split('#')[0] + '#' + token, width: 150, height: 150, colorDark: '#0B0B0B', colorLight: '#F3E7C6', correctLevel: QRCode.CorrectLevel.M });
+    }
+  }
+})();
+</script>
+</body>
+</html>
