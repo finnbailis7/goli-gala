@@ -1,6 +1,6 @@
 :root{--ink:#0B0B0B;--gold:#C9A24B;--gold2:#E7CF8A;--cream:#F3E7C6;--mute:#9A8F78;--line:#2A2418}
 *{box-sizing:border-box}html,body{margin:0;background:var(--ink)}
-body{font-family:"Cormorant Garamond",Georgia,serif;color:var(--cream);-webkit-font-smoothing:antialiased;min-height:100vh}
+body{font-family:"Cormorant Garamond",Georgia,serif;font-variant-numeric:lining-nums;color:var(--cream);-webkit-font-smoothing:antialiased;min-height:100vh}
 .wrap{max-width:440px;margin:0 auto;padding:40px 20px 56px;text-align:center}
 .eyebrow{font-size:12px;letter-spacing:.42em;text-transform:uppercase;color:var(--gold);margin:0 0 6px;padding-left:.42em}
 h1{font-weight:400;font-size:38px;letter-spacing:.18em;margin:0 0 26px;padding-left:.18em;color:var(--cream)}
@@ -73,3 +73,6 @@ fieldset.q{border:0;padding:0}
 .cam.bad{border-color:#C8554B}.cam.bad .res{background:#3A1512;border-top-color:#C8554B}.cam.bad .rl{color:#F0A8A0}
 .cam.warn{border-color:#B98A2E}.cam.warn .res{border-top-color:#B98A2E}.cam.warn .rl{color:var(--gold2)}
 #scanbtn{margin-bottom:22px}
+.tonight{margin:0 0 30px}.tonight .name{margin-top:0}.tonight .lead{margin-bottom:16px}
+.tonight .tbl{font-size:20px!important;margin:10px 0 8px!important}.tonight .qrcap{margin-top:6px!important}
+.night #name,.night #rest>.lead,.night #rest>.rule{display:none}

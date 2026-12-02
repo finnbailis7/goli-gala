@@ -18,6 +18,13 @@
   <h1 id="event">GOLI GALA</h1>
 
   <div id="invite">
+    <section class="tonight hide" id="tonight">
+      <p class="name" id="tname"></p>
+      <p class="lead" id="tlead">Your pass</p>
+      <div class="qr" id="tqr" role="img" aria-label="Your check-in code"></div>
+      <p class="tbl hide" id="ttbl"></p>
+      <p class="qrcap" id="tcap">Show this at the door</p>
+    </section>
     <div class="stage" id="stage" role="button" tabindex="0" aria-label="Open your invitation">
       <img alt="" src="sealed.jpg">
       <video id="vid" muted playsinline preload="auto"></video>
@@ -90,7 +97,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var qs = new URLSearchParams(location.search);
   var token = qs.get('t') || '', preview = qs.get('preview') === '1', want = qs.get('r'), conf = qs.get('c');
-  var API = window.GALA_API, D = null, ready = false, opened = false;
+  var API = window.GALA_API, D = null, ready = false, opened = false, nightOn = false;
   var stage = $('stage'), vid = $('vid'), hint = $('hint'), rest = $('rest');
   var show = function (el, on) { el.classList.toggle('hide', !on); };
 
@@ -148,6 +155,7 @@
       if (conf === 'yes' || conf === 'no') { showRest(); confirmSeat(conf); }
       else if (want === 'yes' || want === 'no') { showRest(); choose(want); }
       else if (d.rsvp) showDone(d.rsvp);
+      if (isNight() && D.rsvp === 'Attending') { tonight(); return; }
       return fetch(API + '?api=video&t=' + token).then(function (r) { return r.json(); }).then(function (v) {
         if (!v.ok) throw 0;
         var b = atob(v.data), n = b.length, u = new Uint8Array(n);
@@ -160,6 +168,28 @@
     .catch(function () { hint.textContent = 'We couldn’t load your invitation. Check your connection and refresh.'; });
 
   setTimeout(function () { if (D && !ready && !opened) showRest(); }, 6000);
+
+  /* On the day of the event an accepted guest's link opens straight to their pass and table. */
+  function isNight() {
+    if (qs.get('night') === '1') return true;
+    var m = /dates=(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)\d\dZ(?:\/|%2F)(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)/.exec(D.cal || '');
+    if (!m) return false;
+    var start = Date.UTC(+m[1], m[2] - 1, +m[3], +m[4], +m[5]), end = Date.UTC(+m[6], m[7] - 1, +m[8], +m[9], +m[10]), now = Date.now();
+    return now >= start - 18 * 3600000 && now <= end + 8 * 3600000;
+  }
+  function passUrl() { return new URL('checkin.html', location.href).href.split('#')[0].split('?')[0] + '#' + token; }
+  function tonight() {
+    nightOn = true; opened = true;
+    $('invite').classList.add('night');
+    show(stage, false); show(hint, false); show($('pass'), false);
+    $('tname').textContent = D.name;
+    $('tlead').textContent = D.checked ? 'You’re checked in' : 'Your pass';
+    show($('tcap'), !D.checked);
+    if (D.table) { $('ttbl').textContent = 'Table ' + D.table; show($('ttbl'), true); }
+    if (window.QRCode && !$('tqr').firstChild) new QRCode($('tqr'), { text: passUrl(), width: 210, height: 210, colorDark: '#0B0B0B', colorLight: '#F3E7C6', correctLevel: QRCode.CorrectLevel.M });
+    show($('tonight'), true);
+    showRest();
+  }
 
   function fill() {
     var e = D.event;
@@ -250,9 +280,10 @@
     $('dh').textContent = y ? (D.confirmed ? 'You’re confirmed, ' + D.first + '.' : 'We look forward to seeing you, ' + D.first + '.') : 'You will be missed, ' + D.first + '.';
     $('dp').textContent = y ? e.date + ' · Check-in ' + (e.checkin || e.time) + ' · ' + e.venue : 'Thank you for letting us know.';
     if (y && D.table) { $('tbl').textContent = 'Table ' + D.table; show($('tbl'), true); }
-    show($('cal'), y); show($('sep'), y); show($('pass'), y);
+    show($('cal'), y); show($('sep'), y); show($('pass'), y && !nightOn);
+    if (nightOn && !y) { nightOn = false; $('invite').classList.remove('night'); show($('tonight'), false); }
     if (y && window.QRCode && !$('qr').firstChild) {
-      new QRCode($('qr'), { text: new URL('checkin.html', location.href).href.split('#')[0] + '#' + token, width: 150, height: 150, colorDark: '#0B0B0B', colorLight: '#F3E7C6', correctLevel: QRCode.CorrectLevel.M });
+      new QRCode($('qr'), { text: passUrl(), width: 150, height: 150, colorDark: '#0B0B0B', colorLight: '#F3E7C6', correctLevel: QRCode.CorrectLevel.M });
     }
   }
 })();
