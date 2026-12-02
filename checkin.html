@@ -27,6 +27,16 @@
 
   <section id="desk" class="hide">
     <p class="stat" id="stat" aria-live="polite">&nbsp;</p>
+    <button class="yes" id="scanbtn" type="button">Scan a pass</button>
+    <div class="scan hide" id="scan">
+      <div class="cam" id="cam">
+        <video id="camv" muted playsinline></video>
+        <div class="frame"></div>
+        <div class="res" id="res" aria-live="assertive"><p class="rn" id="rn"></p><p class="rl" id="rl"></p></div>
+      </div>
+      <div class="links"><button class="link hide" id="torch" type="button">Light on</button><span class="hide" id="tsep"> &nbsp;·&nbsp; </span><button class="link" id="scanoff" type="button">Close the scanner</button></div>
+    </div>
+    <p class="err" id="serr" role="alert"></p>
     <div class="q">
       <label class="t" for="find">Find a guest</label>
       <input type="search" id="find" autocomplete="off" placeholder="Start typing a name">
@@ -66,7 +76,7 @@
       try { sessionStorage.setItem('galaPin', pin); } catch (e) {}
       show($('gate'), false); show($('desk'), true);
       render(r);
-      if (!scanned()) $('find').focus();
+      loadLib().catch(function () {});
       sync();
     }).catch(function () { show($('gate'), true); $('gerr').textContent = 'No connection. Try again.'; });
   }
@@ -78,7 +88,7 @@
     unlock();
   });
   $('pin').addEventListener('input', function () { $('gerr').textContent = ''; });
-  $('lock').addEventListener('click', function () { pin = ''; try { sessionStorage.removeItem('galaPin'); } catch (e) {} $('pin').value = ''; show($('desk'), false); show($('gate'), true); });
+  $('lock').addEventListener('click', function () { stopScan(); pin = ''; try { sessionStorage.removeItem('galaPin'); } catch (e) {} $('pin').value = ''; show($('desk'), false); show($('gate'), true); });
 
   $('find').addEventListener('input', function () {
     clearTimeout(timer); $('derr').textContent = '';
@@ -151,6 +161,123 @@
     el.appendChild(btn);
     return el;
   }
+
+  /* ---------- camera scanner ---------- */
+  var JSQR = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js', JSQR_HASH = 'sha256-vEDIoVGWI2sjFNsIVvcsoLSZgM1UE7jIUqc0n1/uCFk=';
+  var camv = $('camv'), stream = null, scanOn = false, waiting = false, lastTok = '', lastAt = 0, lastTry = 0, actx = null, wake = null, lit = false, lib = null;
+  var canvas = document.createElement('canvas'), ctx = canvas.getContext('2d', { willReadFrequently: true });
+
+  function loadLib() {
+    if (window.jsQR) return Promise.resolve();
+    if (lib) return lib;
+    return (lib = new Promise(function (res, rej) {
+      var s = document.createElement('script');
+      s.src = JSQR; s.integrity = JSQR_HASH; s.crossOrigin = 'anonymous';
+      s.onload = res; s.onerror = function () { lib = null; s.remove(); rej(new Error('lib')); };
+      document.head.appendChild(s);
+    }));
+  }
+  function result(kind, name, line) {
+    $('cam').className = 'cam' + (kind ? ' ' + kind : '');
+    $('rn').textContent = name; $('rl').textContent = line;
+  }
+  function beep(good) {
+    try {
+      if (navigator.vibrate) navigator.vibrate(good ? 60 : [90, 60, 90]);
+      if (!actx) return;
+      var o = actx.createOscillator(), g = actx.createGain();
+      o.frequency.value = good ? 880 : 220; g.gain.value = 0.08;
+      o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + (good ? 0.12 : 0.3));
+    } catch (e) {}
+  }
+  function startScan() {
+    $('serr').textContent = '';
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $('serr').textContent = 'This browser can’t use the camera. Search by name instead.'; return; }
+    try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); } catch (e) {}
+    show($('scanbtn'), false); show($('scan'), true);
+    result('', 'Starting the camera…', '');
+    navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } } })
+      .then(function (st) { stream = st; camv.srcObject = st; return loadLib(); })
+      .then(function () { return camv.play(); })
+      .then(function () {
+        scanOn = true; waiting = false; lastTok = '';
+        result('', 'Hold the guest’s code inside the frame', '');
+        var tr = stream.getVideoTracks()[0], caps = tr.getCapabilities ? tr.getCapabilities() : {};
+        show($('torch'), !!caps.torch); show($('tsep'), !!caps.torch);
+        try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function (w) { wake = w; }).catch(function () {}); } catch (e) {}
+        requestAnimationFrame(tick);
+      })
+      .catch(function (e) {
+        stopScan();
+        $('serr').textContent = e && e.name === 'NotAllowedError' ? 'Camera access is off for this page. Allow it in the browser’s settings, or search by name.'
+          : e && e.message === 'lib' ? 'The scanner couldn’t load. Check the connection and try again, or search by name.'
+          : 'The camera couldn’t start. Try again, or search by name.';
+      });
+  }
+  function stopScan() {
+    scanOn = false; lit = false;
+    if (stream) stream.getTracks().forEach(function (t) { t.stop(); });
+    stream = null; camv.srcObject = null;
+    if (wake) { try { wake.release(); } catch (e) {} wake = null; }
+    $('torch').textContent = 'Light on';
+    show($('scan'), false); show($('scanbtn'), true);
+  }
+  function tick(now) {
+    if (!scanOn) return;
+    requestAnimationFrame(tick);
+    if (waiting || now - lastTry < 120 || camv.readyState < 2 || !camv.videoWidth) return;
+    lastTry = now;
+    var vw = camv.videoWidth, vh = camv.videoHeight, s = Math.min(vw, vh), d = Math.min(s, 480);
+    canvas.width = canvas.height = d;
+    ctx.drawImage(camv, (vw - s) / 2, (vh - s) / 2, s, s, 0, 0, d, d);
+    var hit = window.jsQR(ctx.getImageData(0, 0, d, d).data, d, d, { inversionAttempts: 'dontInvert' });
+    if (hit && hit.data) onCode(hit.data);
+  }
+  function onCode(text) {
+    var m = /#([a-f0-9]{20})\s*$/.exec(String(text)), now = Date.now();
+    if (!m) {
+      if (now - lastAt > 2500) { lastAt = now; lastTok = ''; result('bad', 'Not a Goli Gala pass', 'Search by name instead.'); beep(false); }
+      return;
+    }
+    var t = m[1];
+    if (t === lastTok && now - lastAt < 4000) { lastAt = now; return; }
+    lastTok = t; lastAt = now; waiting = true;
+    result('', 'Checking…', '');
+    call({ op: 'scan', token: t }).then(function (r) {
+      if (!r.ok) throw r;
+      if (r.result) return r;
+      var g = (r.guests || [])[0];
+      if (!g) return { result: 'unknown', stats: r.stats };
+      if (g.checked) return { result: 'already', guest: g, stats: r.stats };
+      if (g.rsvp !== 'Attending') return { result: 'notattending', guest: g, stats: r.stats };
+      return call({ op: 'mark', token: t }).then(function (k) { if (!k.ok) throw k; return { result: 'in', guest: k.guest, stats: k.stats }; });
+    }).then(function (r) {
+      waiting = false; lastAt = Date.now();
+      stats(r.stats);
+      var g = r.guest;
+      if (r.result === 'in') result('ok', g.name, 'Checked in' + (g.table ? '  ·  Table ' + g.table : ''));
+      else if (r.result === 'already') result('bad', g.name, 'Already checked in' + (g.at ? ' at ' + g.at : ''));
+      else if (r.result === 'notattending') result('warn', g.name, g.rsvp === 'Declined' ? 'Declined the invitation' : 'Has not accepted');
+      else result('bad', 'Not on the guest list', 'Search by name instead.');
+      beep(r.result === 'in');
+      $('find').value = ''; seq++;
+      var list = $('list'); list.textContent = ''; shown = {};
+      if (g) list.appendChild(card(g));
+    }).catch(function (r) {
+      waiting = false; lastTok = '';
+      if (r && r.error === 'pin') { $('lock').click(); $('gerr').textContent = 'The PIN has changed. Enter the new one.'; return; }
+      result('bad', 'That didn’t save', 'Check the connection and scan again.'); beep(false);
+    });
+  }
+  $('scanbtn').addEventListener('click', startScan);
+  $('scanoff').addEventListener('click', stopScan);
+  $('torch').addEventListener('click', function () {
+    if (!stream) return;
+    lit = !lit;
+    stream.getVideoTracks()[0].applyConstraints({ advanced: [{ torch: lit }] }).then(function () { $('torch').textContent = lit ? 'Light off' : 'Light on'; }).catch(function () { lit = false; });
+  });
+  document.addEventListener('visibilitychange', function () { if (document.hidden && (scanOn || stream)) stopScan(); });
+  if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) window.__galaScan = onCode;
 
   if (pin) unlock(); else show($('gate'), true);
 })();
