@@ -34,6 +34,7 @@
         <div><dt>Venue</dt><dd><span id="venue"></span><small id="city"></small></dd></div>
         <div><dt>Attire</dt><dd id="attire"></dd></div>
       </dl>
+      <div class="eve" id="eve"></div>
 
       <div class="card">
         <div id="ask">
@@ -59,6 +60,7 @@
           <div class="hide" id="pass">
             <p class="qrcap">Show this at the door</p>
             <div class="qr" id="qr" role="img" aria-label="Your check-in code"></div>
+            <p class="tbl hide" id="tbl"></p>
           </div>
           <div class="links">
             <a id="cal" target="_blank" rel="noopener" href="#">Add to calendar</a><span id="sep"> &nbsp;·&nbsp; </span><button class="link" id="change">Change my reply</button>
@@ -68,7 +70,16 @@
     </section>
   </div>
 
-  <p class="lead hide" id="gone">This invitation link isn’t active. Use the link in your invitation email, or reply to it and we’ll help.</p>
+  <section class="hide" id="public">
+    <p class="lead" id="pdate"></p>
+    <div class="rule"></div>
+    <dl>
+      <div><dt>Venue</dt><dd><span id="pvenue"></span><small id="pcity"></small></dd></div>
+      <div><dt>Attire</dt><dd id="pattire"></dd></div>
+    </dl>
+    <div class="eve" id="peve"></div>
+    <p class="lead" id="pnote">By invitation. To RSVP, use the link in your invitation email.</p>
+  </section>
   <p class="foot" id="host">Goli Nutrition</p>
 </main>
 
@@ -78,15 +89,40 @@
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   var qs = new URLSearchParams(location.search);
-  var token = qs.get('t') || '', preview = qs.get('preview') === '1', want = qs.get('r');
+  var token = qs.get('t') || '', preview = qs.get('preview') === '1', want = qs.get('r'), conf = qs.get('c');
   var API = window.GALA_API, D = null, ready = false, opened = false;
   var stage = $('stage'), vid = $('vid'), hint = $('hint'), rest = $('rest');
   var show = function (el, on) { el.classList.toggle('hide', !on); };
 
   if (preview) show($('banner'), true);
-  if (!/^[a-f0-9]{20}$/.test(token)) return gone();
+  function evening(box, e) {
+    box.textContent = '';
+    var rows = [['Check-in', e.checkin], ['Cocktail hour', e.cocktail], ['Dinner', e.room]].filter(function (r) { return r[1]; });
+    rows.forEach(function (r) {
+      var d = document.createElement('div'), a = document.createElement('span'), b = document.createElement('span');
+      a.className = 'k'; a.textContent = r[0]; b.textContent = r[1]; d.appendChild(a); d.appendChild(b); box.appendChild(d);
+    });
+    if (e.address) {
+      var l = document.createElement('a'); l.className = 'map'; l.target = '_blank'; l.rel = 'noopener';
+      l.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(e.venue + ', ' + e.address);
+      l.textContent = e.address; box.appendChild(l);
+    }
+  }
 
-  function gone() { show($('invite'), false); show($('gone'), true); $('app').classList.add('gone'); }
+  function gone(msg) {
+    show($('invite'), false); show($('public'), true);
+    if (msg) $('pnote').textContent = msg;
+    fetch(API + '?api=event').then(function (r) { return r.json(); }).then(function (r) {
+      var e = r.event;
+      $('edition').textContent = e.edition; $('event').textContent = e.name.toUpperCase(); $('host').textContent = e.host;
+      $('pdate').textContent = e.date + ' · ' + e.time;
+      $('pvenue').textContent = e.venue; $('pcity').textContent = e.city; $('pattire').textContent = e.attire;
+      evening($('peve'), e);
+    }).catch(function () {});
+  }
+
+  if (!token) return gone();
+  if (!/^[a-f0-9]{20}$/.test(token)) return gone('This invitation link isn’t active. Use the link in your invitation email, or reply to it and we’ll help.');
   function showRest() { rest.classList.add('on'); }
 
   function open() {
@@ -107,9 +143,10 @@
   fetch(API + '?api=guest&t=' + token + (preview ? '&preview=1' : ''))
     .then(function (r) { return r.json(); })
     .then(function (d) {
-      if (!d.ok) return gone();
+      if (!d.ok) return gone('This invitation link isn’t active. Use the link in your invitation email, or reply to it and we’ll help.');
       D = d; fill();
-      if (want === 'yes' || want === 'no') { showRest(); choose(want); }
+      if (conf === 'yes' || conf === 'no') { showRest(); confirmSeat(conf); }
+      else if (want === 'yes' || want === 'no') { showRest(); choose(want); }
       else if (d.rsvp) showDone(d.rsvp);
       return fetch(API + '?api=video&t=' + token).then(function (r) { return r.json(); }).then(function (v) {
         if (!v.ok) throw 0;
@@ -131,6 +168,7 @@
     $('name').textContent = D.name;
     $('date').textContent = e.date; $('time').textContent = e.time; $('venue').textContent = e.venue; $('city').textContent = e.city; $('attire').textContent = e.attire;
     $('host').textContent = e.host;
+    evening($('eve'), e);
     if (e.by) { $('by').textContent = 'By ' + e.by; show($('by'), true); }
     $('cal').href = D.cal;
     $('note').value = D.note || '';
@@ -196,11 +234,22 @@
       .catch(function () { finish(); err.textContent = 'That didn’t go through. Try again.'; });
   }
 
+  function confirmSeat(a) {
+    step(done);
+    $('dh').textContent = 'One moment…'; $('dp').textContent = '';
+    show($('pass'), false); show($('cal'), false); show($('sep'), false);
+    fetch(API, { method: 'POST', body: JSON.stringify({ action: 'confirm', token: token, answer: a, preview: preview }) })
+      .then(function (r) { return r.json(); })
+      .then(function (r) { if (!r.ok) throw 0; D.confirmed = r.confirmed; showDone(r.rsvp); })
+      .catch(function () { $('dh').textContent = 'That didn’t go through.'; $('dp').textContent = 'Refresh this page to try again.'; });
+  }
+
   function showDone(v) {
     var y = v === 'Attending', e = D.event;
     step(done);
-    $('dh').textContent = y ? 'We look forward to seeing you, ' + D.first + '.' : 'You will be missed, ' + D.first + '.';
-    $('dp').textContent = y ? e.date + ' · ' + e.time + ' · ' + e.venue : 'Thank you for letting us know.';
+    $('dh').textContent = y ? (D.confirmed ? 'You’re confirmed, ' + D.first + '.' : 'We look forward to seeing you, ' + D.first + '.') : 'You will be missed, ' + D.first + '.';
+    $('dp').textContent = y ? e.date + ' · Check-in ' + (e.checkin || e.time) + ' · ' + e.venue : 'Thank you for letting us know.';
+    if (y && D.table) { $('tbl').textContent = 'Table ' + D.table; show($('tbl'), true); }
     show($('cal'), y); show($('sep'), y); show($('pass'), y);
     if (y && window.QRCode && !$('qr').firstChild) {
       new QRCode($('qr'), { text: new URL('checkin.html', location.href).href.split('#')[0] + '#' + token, width: 150, height: 150, colorDark: '#0B0B0B', colorLight: '#F3E7C6', correctLevel: QRCode.CorrectLevel.M });

@@ -33,6 +33,7 @@
     </div>
     <p class="err" id="derr" role="alert"></p>
     <div id="list" aria-live="polite"></div>
+    <div class="recent hide" id="recent"><p class="qrcap">Latest arrivals</p><div id="rlist"></div></div>
     <div class="links"><button class="link" id="lock">Lock this device</button></div>
   </section>
 
@@ -66,6 +67,7 @@
       show($('gate'), false); show($('desk'), true);
       render(r);
       if (!scanned()) $('find').focus();
+      sync();
     }).catch(function () { show($('gate'), true); $('gerr').textContent = 'No connection. Try again.'; });
   }
 
@@ -90,9 +92,27 @@
 
   function stats(s) { if (s) $('stat').textContent = s.arrived + ' arrived of ' + s.attending + ' attending'; }
 
+  var shown = {}, busy = false;
+  function sync() {
+    if (!pin || busy || document.hidden || $('desk').classList.contains('hide')) return;
+    call({ op: 'sync', tokens: Object.keys(shown) }).then(function (r) {
+      if (!r.ok) return;
+      stats(r.stats);
+      Object.keys(r.state || {}).forEach(function (t) {
+        var cur = shown[t], g = r.state[t];
+        if (cur && cur.el.isConnected && !cur.saving && (cur.g.checked !== g.checked || cur.g.table !== g.table || cur.g.rsvp !== g.rsvp)) cur.el.replaceWith(card(g));
+      });
+      var box = $('rlist'); box.textContent = '';
+      (r.recent || []).forEach(function (a) { var p = document.createElement('p'); p.className = 'meta'; p.textContent = a.at + '  ·  ' + a.name + (a.table ? '  ·  Table ' + a.table : ''); box.appendChild(p); });
+      $('recent').classList.toggle('hide', !(r.recent || []).length);
+    }).catch(function () {});
+  }
+  setInterval(sync, 5000);
+  document.addEventListener('visibilitychange', sync);
+
   function render(r, q) {
     stats(r.stats);
-    var list = $('list'); list.textContent = '';
+    var list = $('list'); list.textContent = ''; shown = {};
     if (!r.guests.length) {
       if (q || scanned()) { var p = document.createElement('p'); p.className = 'lead'; p.textContent = q ? 'No guest matches “' + q + '”.' : 'That code isn’t on the guest list.'; list.appendChild(p); }
       return;
@@ -102,11 +122,13 @@
 
   function card(g) {
     var el = document.createElement('div'); el.className = 'g' + (g.checked ? ' in' : '');
+    var rec = shown[g.token] = { el: el, g: g, saving: false };
     var h = document.createElement('h3'); h.textContent = g.name;
     var tag = document.createElement('span');
     tag.className = 'tag ' + (g.checked ? 'c' : g.rsvp === 'Attending' ? 'a' : g.rsvp === 'Declined' ? 'd' : 'n');
     tag.textContent = g.checked ? 'Checked in' : g.rsvp || 'No reply';
     h.appendChild(tag); el.appendChild(h);
+    if (g.table) { var tb = document.createElement('p'); tb.className = 'tbl'; tb.textContent = 'Table ' + g.table; el.appendChild(tb); }
     var meta = document.createElement('p'); meta.className = 'meta';
     Object.keys(g.answers || {}).forEach(function (k) {
       if (!g.answers[k]) return;
@@ -119,11 +141,12 @@
     var btn = document.createElement('button');
     btn.className = g.checked ? 'no' : 'yes'; btn.textContent = g.checked ? 'Undo check-in' : 'Check in';
     btn.addEventListener('click', function () {
-      btn.disabled = true; btn.textContent = 'Saving…';
+      btn.disabled = true; btn.textContent = 'Saving…'; rec.saving = true;
       call({ op: 'mark', token: g.token, undo: g.checked }).then(function (r) {
         if (!r.ok) throw 0;
         stats(r.stats); el.replaceWith(card(r.guest));
-      }).catch(function () { btn.disabled = false; btn.textContent = g.checked ? 'Undo check-in' : 'Check in'; $('derr').textContent = 'That didn’t save. Try again.'; });
+        sync();
+      }).catch(function () { rec.saving = false; btn.disabled = false; btn.textContent = g.checked ? 'Undo check-in' : 'Check in'; $('derr').textContent = 'That didn’t save. Try again.'; });
     });
     el.appendChild(btn);
     return el;

@@ -54,3 +54,11 @@ fieldset.q{border:0;padding:0}
 .g .tag{display:inline-block;font-size:11px;letter-spacing:.2em;text-transform:uppercase;padding:3px 8px;border-radius:2px;margin-left:8px;vertical-align:middle;font-style:normal}
 .tag.a{background:#1E2A14;color:#C0DD97}.tag.d{background:#2A1A1A;color:#F09595}.tag.n{background:#26221A;color:#B4B2A9}.tag.c{background:var(--gold);color:var(--ink)}
 @media (prefers-reduced-motion:reduce){.hint.pulse{animation:none}.reveal{transition:none}}
+.eve{margin:-6px 0 30px;padding:18px 16px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.eve div{display:flex;justify-content:space-between;gap:16px;font-size:18px;padding:4px 0;color:var(--cream)}
+.eve .k{font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);align-self:center}
+.eve .map{display:block;margin-top:10px;font-size:15px;font-style:italic;color:var(--gold2);text-underline-offset:3px}
+.tbl{font-size:13px!important;letter-spacing:.3em;text-transform:uppercase;color:var(--gold)!important;margin:4px 0 6px!important;padding-left:.3em}
+.g .tbl{padding-left:0;margin:6px 0 0!important}
+.recent{margin-top:26px;text-align:left}.recent .meta{font-size:15px;color:var(--mute);margin:0 0 4px}
+#public dl{margin-bottom:30px}
