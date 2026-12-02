@@ -30,20 +30,21 @@
       <video id="vid" muted playsinline preload="auto"></video>
     </div>
     <p class="hint" id="hint">Preparing your invitation…</p>
+    <button class="cue" id="cue" type="button" aria-label="Scroll down to the details"><span>Scroll for details</span><svg viewBox="0 0 24 14" width="22" height="13" aria-hidden="true"><path d="M2 2l10 10L22 2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 
     <section class="reveal" id="rest">
-      <p class="name" id="name"></p>
-      <p class="lead">You’re invited</p>
-      <div class="rule"></div>
-      <dl>
+      <p class="name sr" id="name"></p>
+      <p class="lead sr">You’re invited</p>
+      <div class="rule sr"></div>
+      <dl class="sr">
         <div><dt>Date</dt><dd id="date"></dd></div>
         <div><dt>Time</dt><dd id="time"></dd></div>
         <div><dt>Venue</dt><dd><span id="venue"></span><small id="city"></small></dd></div>
         <div><dt>Attire</dt><dd id="attire"></dd></div>
       </dl>
-      <div class="eve" id="eve"></div>
+      <div class="eve sr" id="eve"></div>
 
-      <div class="card">
+      <div class="card sr" id="card">
         <div id="ask">
           <h2>Please RSVP here</h2>
           <p class="hide" id="by"></p>
@@ -130,30 +131,41 @@
 
   if (!token) return gone();
   if (!/^[a-f0-9]{20}$/.test(token)) return gone('This invitation link isn’t active. Use the link in your invitation email, or reply to it and we’ll help.');
-  function showRest() { rest.classList.add('on'); }
+  /* The details sit below the invitation from the start and ease in as they are scrolled into view. */
+  var cue = $('cue');
+  function toCard() { setTimeout(function () { $('card').scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 350); }
+  (function () {
+    var els = document.querySelectorAll('.sr');
+    if (!('IntersectionObserver' in window)) { els.forEach(function (el) { el.classList.add('in'); }); return; }
+    var io = new IntersectionObserver(function (hits) {
+      hits.forEach(function (h) { if (h.isIntersecting) { h.target.classList.add('in'); io.unobserve(h.target); } });
+    }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+    els.forEach(function (el) { io.observe(el); });
+  })();
+  cue.addEventListener('click', function () { rest.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  window.addEventListener('scroll', function () { cue.classList.toggle('gone', window.scrollY > 70); }, { passive: true });
 
   function open() {
     if (opened && !vid.ended) return;
-    if (!ready) { showRest(); return; }
+    if (!ready) return;
     opened = true;
     stage.classList.add('playing');
     hint.classList.remove('pulse'); hint.style.opacity = '0';
     vid.currentTime = 0;
     var p = vid.play();
-    if (p && p.catch) p.catch(showRest);
-    setTimeout(showRest, 4300);
+    if (p && p.catch) p.catch(function () {});
   }
   stage.addEventListener('click', open);
   stage.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
-  vid.addEventListener('ended', showRest);
+  vid.addEventListener('ended', function () { cue.classList.add('go'); });
 
   fetch(API + '?api=guest&t=' + token + (preview ? '&preview=1' : ''))
     .then(function (r) { return r.json(); })
     .then(function (d) {
       if (!d.ok) return gone('This invitation link isn’t active. Use the link in your invitation email, or reply to it and we’ll help.');
       D = d; fill();
-      if (conf === 'yes' || conf === 'no') { showRest(); confirmSeat(conf); }
-      else if (want === 'yes' || want === 'no') { showRest(); choose(want); }
+      if (conf === 'yes' || conf === 'no') { confirmSeat(conf); toCard(); }
+      else if (want === 'yes' || want === 'no') { choose(want); toCard(); }
       else if (d.rsvp) showDone(d.rsvp);
       if (isNight() && D.rsvp === 'Attending') { tonight(); return; }
       return fetch(API + '?api=video&t=' + token).then(function (r) { return r.json(); }).then(function (v) {
@@ -163,11 +175,10 @@
         vid.src = URL.createObjectURL(new Blob([u], { type: v.type }));
         ready = true;
         if (!opened) { hint.textContent = 'Tap the seal to open your invitation'; hint.classList.add('pulse'); }
-      }).catch(function () { hint.textContent = ''; showRest(); });
+      }).catch(function () { hint.textContent = ''; });
     })
     .catch(function () { hint.textContent = 'We couldn’t load your invitation. Check your connection and refresh.'; });
 
-  setTimeout(function () { if (D && !ready && !opened) showRest(); }, 6000);
 
   /* On the day of the event an accepted guest's link opens straight to their pass and table. */
   function isNight() {
@@ -188,7 +199,6 @@
     if (D.table) { $('ttbl').textContent = 'Table ' + D.table; show($('ttbl'), true); }
     if (window.QRCode && !$('tqr').firstChild) new QRCode($('tqr'), { text: passUrl(), width: 210, height: 210, colorDark: '#0B0B0B', colorLight: '#F3E7C6', correctLevel: QRCode.CorrectLevel.M });
     show($('tonight'), true);
-    showRest();
   }
 
   function fill() {
