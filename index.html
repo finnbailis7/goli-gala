@@ -9,11 +9,7 @@
 <meta name="description" content="The Second Annual Goli Gala. March 2, 2027, Hilton Anaheim. Black tie.">
 <meta property="og:title" content="The Second Annual Goli Gala">
 <meta property="og:description" content="March 2, 2027 · Hilton Anaheim · Black tie">
-<meta property="og:image" content="https://thegoligala2027.com/ticket.jpg">
-<script>
-/* Personal invitation links (?t=...) still open the personal invitation page. */
-if (/[?&]t=/.test(location.search)) location.replace('invite.html' + location.search + location.hash);
-</script>
+<meta property="og:image" content="https://thegoligala2027.com/img/stage.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -64,11 +60,13 @@ em{font-style:italic;color:var(--gold2)}
 
 /* hero */
 .hero{position:relative;min-height:100svh;display:flex;align-items:center;padding:110px 0 70px;overflow:hidden;isolation:isolate}
-.hero::before{content:"";position:absolute;inset:0;z-index:-3;background:radial-gradient(900px 600px at 78% 42%,rgba(201,162,75,.20),transparent 62%),radial-gradient(700px 520px at 8% 10%,rgba(201,162,75,.10),transparent 60%),linear-gradient(180deg,#0A0907,#070707 70%)}
+.hero::before{content:"";position:absolute;inset:0;z-index:-3;background:linear-gradient(90deg,rgba(7,7,7,.9) 0%,rgba(7,7,7,.6) 42%,rgba(7,7,7,.12) 70%,rgba(7,7,7,.3) 100%),linear-gradient(180deg,rgba(7,7,7,.7) 0%,transparent 26%,transparent 62%,#070707 100%)}
 .hero::after{content:"";position:absolute;inset:0;z-index:-2;background-image:linear-gradient(rgba(201,162,75,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(201,162,75,.055) 1px,transparent 1px);background-size:64px 64px;mask-image:radial-gradient(ellipse at 50% 40%,#000 20%,transparent 75%);-webkit-mask-image:radial-gradient(ellipse at 50% 40%,#000 20%,transparent 75%)}
 #dust{position:absolute;inset:0;z-index:-1;width:100%;height:100%;pointer-events:none}
 .spot{position:absolute;z-index:-1;width:620px;height:620px;border-radius:50%;background:radial-gradient(circle,rgba(231,207,138,.13),transparent 62%);left:var(--mx,70%);top:var(--my,40%);transform:translate(-50%,-50%);pointer-events:none;transition:left .5s ease-out,top .5s ease-out}
-.hero .wrap{display:grid;grid-template-columns:1.12fr .88fr;gap:56px;align-items:center}
+.hero .wrap>div{max-width:720px}
+.hero .bg{position:absolute;inset:0 0 0 34%;z-index:-4;background:url(img/stage.jpg) 50% 50%/cover no-repeat;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 34%);mask-image:linear-gradient(90deg,transparent 0,#000 34%);animation:drift 26s ease-in-out infinite alternate;transform-origin:60% 60%}
+@keyframes drift{from{transform:scale(1.04)}to{transform:scale(1.14)}}
 .hero h1{font-size:clamp(54px,8.6vw,124px);letter-spacing:.02em;line-height:.92;margin:6px 0 0}
 .hero h1 small{display:block;font-size:clamp(22px,2.9vw,38px);font-style:italic;font-weight:400;color:var(--gold2);letter-spacing:.02em;margin-bottom:14px;line-height:1.1}
 .shine{background:linear-gradient(100deg,#F3E7C6 0%,#F3E7C6 38%,#FFF7DA 46%,#C9A24B 52%,#F3E7C6 60%,#F3E7C6 100%);background-size:260% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6.5s ease-in-out infinite}
@@ -80,17 +78,11 @@ em{font-style:italic;color:var(--gold2)}
 .count b{display:block;font-family:var(--serif);font-weight:500;font-size:44px;line-height:1;color:var(--cream);font-variant-numeric:lining-nums tabular-nums}
 .count span{display:block;font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:var(--mute);margin-top:8px;font-weight:500}
 .cta{display:flex;flex-wrap:wrap;gap:14px}
-.ticket{position:relative;justify-self:center;width:min(100%,400px);perspective:1200px}
-.ticket .frame{position:relative;border-radius:8px;overflow:hidden;aspect-ratio:560/848;background:#050505;box-shadow:0 0 0 1px rgba(201,162,75,.35),0 40px 90px -30px rgba(0,0,0,.95),0 0 120px -20px rgba(201,162,75,.42);transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .25s ease-out;cursor:pointer}
-.ticket video,.ticket img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.ticket .glow{position:absolute;inset:-12%;z-index:-1;background:radial-gradient(closest-side,rgba(201,162,75,.36),transparent 72%);filter:blur(24px);animation:breathe 5s ease-in-out infinite}
 @keyframes breathe{0%,100%{opacity:.55;transform:scale(.96)}50%{opacity:1;transform:scale(1.04)}}
-.ticket .replay{position:absolute;left:0;right:0;bottom:-38px;text-align:center;font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--dim);background:none;border:0;cursor:pointer;font-family:var(--sans);font-weight:500;padding:8px}
-.ticket .replay:hover{color:var(--gold2)}
 .down{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);color:var(--gold);text-decoration:none;font-size:10px;letter-spacing:.34em;text-transform:uppercase;display:grid;justify-items:center;gap:8px;font-weight:500;opacity:.9;transition:opacity .4s}
 .down svg{animation:nudge 1.8s ease-in-out infinite}
 @keyframes nudge{0%,100%{transform:translateY(0);opacity:.5}50%{transform:translateY(7px);opacity:1}}
-@media(max-width:940px){.hero{padding-top:100px}.hero .wrap{grid-template-columns:1fr;gap:44px;text-align:center}.hero .sub,.count,.cta{justify-content:center}.eyebrow{justify-content:center}.eyebrow::after{content:"";width:34px;height:1px;background:var(--gold);opacity:.7}.ticket{width:min(78%,330px)}.down{display:none}.hero{padding-bottom:90px}}
+@media(max-width:940px){.hero{padding-top:100px}.hero .wrap{text-align:center}.hero .wrap>div{margin-inline:auto}.hero::before{background:linear-gradient(180deg,rgba(7,7,7,.9) 0%,rgba(7,7,7,.82) 45%,rgba(7,7,7,.84) 75%,#070707 100%)}.hero .bg{inset:0;background-position:56% 50%;-webkit-mask-image:none;mask-image:none}.hero .sub,.count,.cta{justify-content:center}.eyebrow{justify-content:center}.eyebrow::after{content:"";width:34px;height:1px;background:var(--gold);opacity:.7}.down{display:none}.hero{padding-bottom:90px}}
 @media(max-width:480px){.count{gap:8px}.count div{min-width:0;flex:1;padding:13px 4px 10px}.count b{font-size:34px}.count span{letter-spacing:.16em;font-size:9px}.cta .btn{padding:16px 22px;width:100%}.cta{flex-direction:column}.brand{font-size:19px;letter-spacing:.2em}}
 
 /* marquee */
@@ -139,6 +131,31 @@ section{position:relative}
 .card .note{font-size:14px;color:var(--mute);margin:16px 0 0}
 .card .btn{width:100%}
 @media(max-width:900px){.event .wrap{grid-template-columns:1fr}}
+
+.photo{margin:0;position:relative;border-radius:6px;overflow:hidden;border:1px solid #4A3F24;box-shadow:0 40px 80px -40px #000,0 0 0 8px #0E0C08,0 0 0 9px rgba(201,162,75,.35)}
+.photo img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;transition:transform 1.2s ease}
+.photo:hover img{transform:scale(1.05)}
+.photo figcaption{position:absolute;left:0;right:0;bottom:0;padding:40px 22px 16px;background:linear-gradient(transparent,rgba(7,7,7,.9));font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold2);font-weight:500}
+
+/* last year */
+.gal{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:1fr;gap:14px;margin-top:44px}
+.g{position:relative;padding:0;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#0E0C08;cursor:zoom-in;aspect-ratio:16/10;display:block;width:100%}
+.g.big{grid-column:span 2;grid-row:span 2;aspect-ratio:auto}
+.g img{width:100%;height:100%;object-fit:cover;transition:transform .9s ease,filter .5s}
+.g:hover img{transform:scale(1.07)}
+.g::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 1px rgba(201,162,75,0);transition:box-shadow .3s}
+.g:hover::after{box-shadow:inset 0 0 0 1px rgba(231,207,138,.8)}
+.g.vid{cursor:pointer}.g.vid img{filter:brightness(.55)}.g.vid:hover img{filter:brightness(.7)}
+.g .play{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:62px;height:62px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#D9B65C,#B8862B);color:#0B0B0B;box-shadow:0 0 0 8px rgba(201,162,75,.2);transition:transform .3s}
+.g.vid:hover .play{transform:translate(-50%,-50%) scale(1.1)}
+.g .cap{position:absolute;left:0;right:0;bottom:14px;text-align:center;font-family:var(--sans);font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:var(--cream);font-weight:500}
+.credit{font-size:12px;color:var(--dim);margin:18px 0 0}.credit a{color:var(--mute)}
+@media(max-width:860px){.gal{grid-template-columns:1fr 1fr}.g.big{grid-column:span 2;grid-row:auto;aspect-ratio:16/10}}
+.lb{position:fixed;inset:0;z-index:100;background:rgba(5,5,5,.94);display:grid;place-items:center;padding:56px 18px 24px;backdrop-filter:blur(6px)}
+.lb img{max-width:min(1200px,100%);max-height:calc(100svh - 100px);border-radius:4px;box-shadow:0 0 0 1px rgba(201,162,75,.4)}
+.lb .frame16{width:min(1100px,94vw);aspect-ratio:16/9;background:#000;border-radius:4px;overflow:hidden;box-shadow:0 0 0 1px rgba(201,162,75,.4)}
+.lb iframe{width:100%;height:100%;border:0}
+.lb .x{position:absolute;top:10px;right:14px;width:44px;height:44px;border-radius:50%;border:1px solid #5A4C2C;background:#0B0B0B;color:var(--gold2);font-size:26px;line-height:1;cursor:pointer}
 
 /* programme */
 .prog{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:54px;counter-reset:step}
@@ -210,16 +227,18 @@ footer p{margin:16px 0 0;font-size:11px;letter-spacing:.34em;text-transform:uppe
     <nav class="links" aria-label="Sections">
       <a href="#event">The event</a>
       <a href="#evening">The evening</a>
+      <a href="#lastyear">Last year</a>
       <a href="#venue">Venue</a>
       <a href="#attire">Attire</a>
       <a href="#faq">Questions</a>
     </nav>
-    <a class="btn gold" href="#rsvp">RSVP</a>
+    <a class="btn gold" href="#" data-cal>Save the date</a>
   </div>
 </header>
 
 <main id="top">
 <section class="hero" id="hero">
+  <div class="bg" aria-hidden="true"></div>
   <canvas id="dust" aria-hidden="true"></canvas>
   <div class="spot" aria-hidden="true"></div>
   <div class="wrap">
@@ -237,14 +256,6 @@ footer p{margin:16px 0 0;font-size:11px;letter-spacing:.34em;text-transform:uppe
         <a class="btn gold" href="#event">Event details</a>
         <a class="btn line" href="#" data-cal>Add to calendar</a>
       </div>
-    </div>
-    <div class="ticket hi" style="--d:.25s">
-      <div class="glow" aria-hidden="true"></div>
-      <div class="frame" id="frame" role="button" tabindex="0" aria-label="Play the invitation animation">
-        <img src="sealed.jpg" alt="The Goli Gala invitation, sealed with a gold wax seal">
-        <video id="tv" muted playsinline preload="auto" poster="sealed.jpg" src="ticket.mp4"></video>
-      </div>
-      <button class="replay" id="replay" type="button">Play again</button>
     </div>
   </div>
   <a class="down" href="#event" aria-label="Scroll down to the event details"><span>Scroll</span><svg viewBox="0 0 24 14" width="22" height="13" aria-hidden="true"><path d="M2 2l10 10L22 2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
@@ -276,24 +287,14 @@ footer p{margin:16px 0 0;font-size:11px;letter-spacing:.34em;text-transform:uppe
         <li class="rv" style="--d:.18s"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8l6 4-6 4V8zM21 8l-6 4 6 4V8z"/><rect x="9" y="10" width="6" height="4" rx="1"/></svg></span><span><b>Attire</b> &nbsp;Black tie</span></li>
       </ul>
       <div class="cta rv">
-        <a class="btn gold" href="#rsvp">RSVP</a>
-        <a class="btn line" href="#venue">Get directions</a>
+        <a class="btn gold" href="#venue">Get directions</a>
+        <a class="btn line" href="#" data-cal>Add to calendar</a>
       </div>
     </div>
-    <aside class="card rv" id="rsvp" style="--d:.15s" aria-label="Invitation">
-      <p class="k">You’re invited</p>
-      <h3>GOLI GALA</h3>
-      <p class="it">The Second Annual</p>
-      <dl>
-        <div><dt>Date</dt><dd>March 2, 2027</dd></div>
-        <div><dt>Check-in</dt><dd>5 PM PST</dd></div>
-        <div><dt>Venue</dt><dd>Hilton Anaheim</dd></div>
-        <div><dt>Room</dt><dd>California Ballroom</dd></div>
-        <div><dt>Attire</dt><dd>Black tie</dd></div>
-      </dl>
-      <a class="btn gold" id="rsvpbtn" href="#" hidden>RSVP now</a>
-      <p class="note" id="rsvpnote">Attendance is by invitation. To RSVP, use the link in your invitation email.</p>
-    </aside>
+    <figure class="photo rv" style="--d:.15s">
+      <img src="img/table.jpg" width="1280" height="720" loading="lazy" alt="A table set in black and gold at the first Goli Gala, with a Goli Gala gift box at each place">
+      <figcaption>The first Goli Gala, 2026</figcaption>
+    </figure>
   </div>
 </section>
 
@@ -325,7 +326,24 @@ footer p{margin:16px 0 0;font-size:11px;letter-spacing:.34em;text-transform:uppe
   </div>
 </section>
 
-<section class="sec venue" id="venue">
+<section class="sec" id="lastyear">
+  <div class="wrap">
+    <p class="eyebrow rv">Last year</p>
+    <h2 class="rv">The first <em>Goli Gala</em></h2>
+    <div class="rule rv"></div>
+    <p class="lead rv">A look back at the inaugural Goli Gala in March 2026.</p>
+    <div class="gal">
+      <button class="g big rv" type="button" data-full="img/stage.jpg"><img src="img/stage.jpg" width="1448" height="813" loading="lazy" alt="Two performers spin glowing hoops on a dance floor lit with the words The Goli Gala"></button>
+      <button class="g rv" type="button" style="--d:.08s" data-full="img/performers.jpg"><img src="img/performers.jpg" width="1448" height="813" loading="lazy" alt="Performers with light batons between the dinner tables"></button>
+      <button class="g rv" type="button" style="--d:.16s" data-full="img/ballroom.jpg"><img src="img/ballroom.jpg" width="1448" height="813" loading="lazy" alt="The ballroom during the awards, seen from the back of the room"></button>
+      <button class="g rv" type="button" style="--d:.24s" data-full="img/dancefloor.jpg"><img src="img/dancefloor.jpg" width="1448" height="813" loading="lazy" alt="Guests dancing on a lit dance floor"></button>
+      <button class="g vid rv" type="button" style="--d:.32s" id="reel" aria-label="Play the Goli Gala 2026 highlights video"><img src="img/table.jpg" width="1280" height="720" loading="lazy" alt=""><span class="play" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span><span class="cap">Watch the highlights</span></button>
+    </div>
+    <p class="credit rv">Stills and video from “<a href="https://vimeo.com/1187541902" target="_blank" rel="noopener">Goli Gala 2026 Highlights</a>” by DJ David Illuzion.</p>
+  </div>
+</section>
+
+<section class="sec venue dark2 tex" id="venue">
   <div class="wrap">
     <div>
       <p class="eyebrow rv">The venue</p>
@@ -343,7 +361,7 @@ footer p{margin:16px 0 0;font-size:11px;letter-spacing:.34em;text-transform:uppe
   </div>
 </section>
 
-<section class="sec dark2 tex" id="attire">
+<section class="sec" id="attire">
   <div class="wrap">
     <p class="eyebrow rv">Attire</p>
     <h2 class="rv">Black <em>tie</em></h2>
@@ -375,9 +393,7 @@ footer p{margin:16px 0 0;font-size:11px;letter-spacing:.34em;text-transform:uppe
       <details class="rv" open><summary>When and where is the Goli Gala?</summary><p>Tuesday, March 2, 2027, at the Hilton Anaheim, 777 W Convention Way, Anaheim, CA 92802. Dinner is in the California Ballroom.</p></details>
       <details class="rv"><summary>What time should I arrive?</summary><p>Check-in opens at 5 PM PST. The cocktail hour on the rooftop deck follows check-in.</p></details>
       <details class="rv"><summary>What should I wear?</summary><p>Black tie. A tuxedo or dark formal suit, or a floor-length gown or formal evening wear.</p></details>
-      <details class="rv"><summary>How do I RSVP?</summary><p>Attendance is by invitation. Use the link in your invitation email to accept or decline.</p></details>
       <details class="rv"><summary>Where is the cocktail hour?</summary><p>On the rooftop deck at the Hilton Anaheim, after check-in.</p></details>
-      <details class="rv"><summary>I have another question.</summary><p>Reply to your invitation email and we’ll help.</p></details>
     </div>
   </div>
 </section>
@@ -387,27 +403,26 @@ footer p{margin:16px 0 0;font-size:11px;letter-spacing:.34em;text-transform:uppe
     <h2 class="rv">We look forward to <em>seeing you</em></h2>
     <p class="rv">March 2, 2027 &nbsp;·&nbsp; Hilton Anaheim &nbsp;·&nbsp; Black tie</p>
     <div class="cta rv">
-      <a class="btn dark" href="#rsvp">RSVP</a>
-      <a class="btn inkline" href="#" data-cal>Add to calendar</a>
+      <a class="btn dark" href="#" data-cal>Add to calendar</a>
+      <a class="btn inkline" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=Hilton+Anaheim%2C+777+W+Convention+Way%2C+Anaheim%2C+CA+92802">Get directions</a>
     </div>
   </div>
 </section>
 </main>
+
+<div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Photo"><button class="x" id="lbx" type="button" aria-label="Close">×</button><div id="lbin"></div></div>
 
 <footer>
   <a class="brand" href="#top">GOLI <b>GALA</b></a>
   <p>The Second Annual &nbsp;·&nbsp; Goli Nutrition</p>
 </footer>
 
-<script src="config.js"></script>
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var START = Date.UTC(2027, 2, 3, 1, 0, 0), END = Date.UTC(2027, 2, 3, 6, 0, 0);   // 5 PM to 10 PM PST, March 2
 
-  /* RSVP button appears once an RSVP link is set in config.js (window.GALA_RSVP_URL). */
-  if (window.GALA_RSVP_URL) { var b = $('rsvpbtn'); b.href = window.GALA_RSVP_URL; b.target = '_blank'; b.rel = 'noopener'; b.hidden = false; $('rsvpnote').textContent = 'Attendance is by invitation.'; }
 
   /* nav */
   var nav = $('nav'), onScroll = function () { nav.classList.toggle('solid', window.scrollY > 30); };
@@ -441,23 +456,30 @@ footer p{margin:16px 0 0;font-size:11px;letter-spacing:.34em;text-transform:uppe
   /* never leave content hidden if the observer is slow to fire */
   setTimeout(function () { els.forEach(function (el) { if (el.getBoundingClientRect().top < window.innerHeight) el.classList.add('in'); }); }, 1800);
 
-  /* invitation animation: plays once when it loads, again on tap */
-  var tv = $('tv'), frame = $('frame');
-  function play() { try { tv.currentTime = 0; var p = tv.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
-  if (!still) { if (tv.readyState >= 3) setTimeout(play, 700); else tv.addEventListener('canplay', function once() { tv.removeEventListener('canplay', once); setTimeout(play, 700); }); }
-  frame.addEventListener('click', play); $('replay').addEventListener('click', play);
-  frame.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); play(); } });
+  /* last year: photos open large, the highlights video loads only when asked for */
+  var lb = $('lb'), lbin = $('lbin'), last = null;
+  function openLb(node, from) { last = from; lbin.textContent = ''; lbin.appendChild(node); lb.hidden = false; document.body.style.overflow = 'hidden'; $('lbx').focus(); }
+  function closeLb() { lb.hidden = true; lbin.textContent = ''; document.body.style.overflow = ''; if (last) last.focus(); }
+  document.querySelectorAll('.g[data-full]').forEach(function (b) {
+    b.addEventListener('click', function () { var im = new Image(); im.src = b.dataset.full; im.alt = b.querySelector('img').alt; openLb(im, b); });
+  });
+  $('reel').addEventListener('click', function () {
+    var f = document.createElement('iframe');
+    f.src = 'https://player.vimeo.com/video/1187541902?autoplay=1&title=0&byline=0&portrait=0'; f.title = 'Goli Gala 2026 Highlights';
+    f.allow = 'autoplay; fullscreen; picture-in-picture'; f.allowFullscreen = true;
+    var box = document.createElement('div'); box.className = 'frame16'; box.appendChild(f); openLb(box, $('reel'));
+  });
+  $('lbx').addEventListener('click', closeLb);
+  lb.addEventListener('click', function (e) { if (e.target === lb) closeLb(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !lb.hidden) closeLb(); });
 
-  /* pointer: spotlight and a slight tilt on the invitation */
+  /* pointer: a soft spotlight follows the cursor in the hero */
   var hero = $('hero');
   if (!still && window.matchMedia('(hover: hover)').matches) {
     hero.addEventListener('pointermove', function (e) {
       var r = hero.getBoundingClientRect();
       hero.style.setProperty('--mx', (e.clientX - r.left) + 'px'); hero.style.setProperty('--my', (e.clientY - r.top) + 'px');
-      var f = frame.getBoundingClientRect(), dx = (e.clientX - (f.left + f.width / 2)) / r.width, dy = (e.clientY - (f.top + f.height / 2)) / r.height;
-      frame.style.setProperty('--ry', (dx * 10).toFixed(2) + 'deg'); frame.style.setProperty('--rx', (-dy * 8).toFixed(2) + 'deg');
     });
-    hero.addEventListener('pointerleave', function () { frame.style.setProperty('--ry', '0deg'); frame.style.setProperty('--rx', '0deg'); });
   }
 
   /* gold dust */
