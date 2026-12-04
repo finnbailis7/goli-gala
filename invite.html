@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0B0B0B">
+<title>Goli Gala · Invitation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="gala.css">
+</head>
+<body>
+<main class="wrap" id="app">
+  <p class="banner hide" id="banner">Preview. Nothing here is recorded.</p>
+  <p class="eyebrow" id="edition">The Second Annual</p>
+  <h1 id="event">GOLI GALA</h1>
+
+  <div id="invite">
+    <section class="tonight hide" id="tonight">
+      <p class="name" id="tname"></p>
+      <p class="lead" id="tlead">Your pass</p>
+      <div class="qr" id="tqr" role="img" aria-label="Your check-in code"></div>
+      <p class="tbl hide" id="ttbl"></p>
+      <p class="qrcap" id="tcap">Show this at the door</p>
+    </section>
+    <div class="stage" id="stage" role="button" tabindex="0" aria-label="Open your invitation">
+      <img alt="" src="sealed.jpg">
+      <video id="vid" muted playsinline preload="auto"></video>
+    </div>
+    <p class="hint" id="hint">Preparing your invitation…</p>
+    <button class="cue" id="cue" type="button" aria-label="Scroll down to the details"><span>Scroll for details</span><svg viewBox="0 0 24 14" width="22" height="13" aria-hidden="true"><path d="M2 2l10 10L22 2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+
+    <section class="reveal" id="rest">
+      <p class="name sr" id="name"></p>
+      <p class="lead sr">You’re invited</p>
+      <div class="rule sr"></div>
+      <dl class="sr">
+        <div><dt>Date</dt><dd id="date"></dd></div>
+        <div><dt>Time</dt><dd id="time"></dd></div>
+        <div><dt>Venue</dt><dd><span id="venue"></span><small id="city"></small></dd></div>
+        <div><dt>Attire</dt><dd id="attire"></dd></div>
+      </dl>
+      <div class="eve sr" id="eve"></div>
+
+      <div class="card sr" id="card">
+        <div id="ask">
+          <h2>Please RSVP here</h2>
+          <p class="hide" id="by"></p>
+          <button class="yes" id="yes">Accept</button>
+          <button class="no" id="no">Regretfully decline</button>
+        </div>
+        <form class="hide" id="details" novalidate>
+          <h2>A few details</h2>
+          <div id="questions"></div>
+          <div class="q">
+            <label class="t" for="note">Anything else for the hosts (optional)</label>
+            <textarea id="note" rows="2" maxlength="500"></textarea>
+          </div>
+          <button class="yes" type="submit" id="confirm">Confirm</button>
+          <div class="links"><button class="link" type="button" id="back">Back</button></div>
+        </form>
+        <p class="err" id="err" role="alert"></p>
+        <div class="hide" id="done" aria-live="polite">
+          <h2 id="dh"></h2>
+          <p id="dp"></p>
+          <div class="hide" id="pass">
+            <p class="qrcap">Show this at the door</p>
+            <div class="qr" id="qr" role="img" aria-label="Your check-in code"></div>
+            <p class="tbl hide" id="tbl"></p>
+          </div>
+          <div class="links">
+            <a id="cal" target="_blank" rel="noopener" href="#">Add to calendar</a><span id="sep"> &nbsp;·&nbsp; </span><button class="link" id="change">Change my reply</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="hide" id="public">
+    <p class="lead" id="pdate"></p>
+    <div class="rule"></div>
+    <dl>
+      <div><dt>Venue</dt><dd><span id="pvenue"></span><small id="pcity"></small></dd></div>
+      <div><dt>Attire</dt><dd id="pattire"></dd></div>
+    </dl>
+    <div class="eve" id="peve"></div>
+    <p class="lead" id="pnote">By invitation. To RSVP, use the link in your invitation email.</p>
+  </section>
+  <p class="foot" id="host">Goli Nutrition</p>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="config.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var qs = new URLSearchParams(location.search);
+  var token = qs.get('t') || '', preview = qs.get('preview') === '1', want = qs.get('r'), conf = qs.get('c');
+  var API = window.GALA_API, D = null, ready = false, opened = false, nightOn = false;
+  var stage = $('stage'), vid = $('vid'), hint = $('hint'), rest = $('rest');
+  var show = function (el, on) { el.classList.toggle('hide', !on); };
+
+  if (preview) show($('banner'), true);
+  function evening(box, e) {
+    box.textContent = '';
+    var rows = [['Check-in', e.checkin], ['Cocktail hour', e.cocktail], ['Dinner', e.room]].filter(function (r) { return r[1]; });
+    rows.forEach(function (r) {
+      var d = document.createElement('div'), a = document.createElement('span'), b = document.createElement('span');
+      a.className = 'k'; a.textContent = r[0]; b.textContent = r[1]; d.appendChild(a); d.appendChild(b); box.appendChild(d);
+    });
+    if (e.address) {
+      var l = document.createElement('a'); l.className = 'map'; l.target = '_blank'; l.rel = 'noopener';
+      l.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(e.venue + ', ' + e.address);
+      l.textContent = e.address; box.appendChild(l);
+    }
+  }
+
+  function gone(msg) {
+    show($('invite'), false); show($('public'), true);
+    if (msg) $('pnote').textContent = msg;
+    fetch(API + '?api=event').then(function (r) { return r.json(); }).then(function (r) {
+      var e = r.event;
+      $('edition').textContent = e.edition; $('event').textContent = e.name.toUpperCase(); $('host').textContent = e.host;
+      $('pdate').textContent = e.date + ' · ' + e.time;
+      $('pvenue').textContent = e.venue; $('pcity').textContent = e.city; $('pattire').textContent = e.attire;
+      evening($('peve'), e);
+    }).catch(function () {});
+  }
+
+  if (!token) return gone();
+  if (!/^[a-f0-9]{20}$/.test(token)) return gone('This invitation link isn’t active. Use the link in your invitation email, or reply to it and we’ll help.');
+  /* The details sit below the invitation from the start and ease in as they are scrolled into view. */
+  var cue = $('cue');
+  function toCard() { setTimeout(function () { $('card').scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 350); }
+  (function () {
+    var els = document.querySelectorAll('.sr');
+    if (!('IntersectionObserver' in window)) { els.forEach(function (el) { el.classList.add('in'); }); return; }
+    var io = new IntersectionObserver(function (hits) {
+      hits.forEach(function (h) { if (h.isIntersecting) { h.target.classList.add('in'); io.unobserve(h.target); } });
+    }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+    els.forEach(function (el) { io.observe(el); });
+  })();
+  cue.addEventListener('click', function () { rest.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  window.addEventListener('scroll', function () { cue.classList.toggle('gone', window.scrollY > 70); }, { passive: true });
+
+  function open() {
+    if (opened && !vid.ended) return;
+    if (!ready) return;
+    opened = true;
+    stage.classList.add('playing');
+    hint.classList.remove('pulse'); hint.style.opacity = '0';
+    vid.currentTime = 0;
+    var p = vid.play();
+    if (p && p.catch) p.catch(function () {});
+  }
+  stage.addEventListener('click', open);
+  stage.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+  vid.addEventListener('ended', function () { cue.classList.add('go'); });
+
+  fetch(API + '?api=guest&t=' + token + (preview ? '&preview=1' : ''))
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      if (!d.ok) return gone('This invitation link isn’t active. Use the link in your invitation email, or reply to it and we’ll help.');
+      D = d; fill();
+      if (conf === 'yes' || conf === 'no') { confirmSeat(conf); toCard(); }
+      else if (want === 'yes' || want === 'no') { choose(want); toCard(); }
+      else if (d.rsvp) showDone(d.rsvp);
+      if (isNight() && D.rsvp === 'Attending') { tonight(); return; }
+      return fetch(API + '?api=video&t=' + token).then(function (r) { return r.json(); }).then(function (v) {
+        if (!v.ok) throw 0;
+        var b = atob(v.data), n = b.length, u = new Uint8Array(n);
+        for (var i = 0; i < n; i++) u[i] = b.charCodeAt(i);
+        vid.src = URL.createObjectURL(new Blob([u], { type: v.type }));
+        ready = true;
+        if (!opened) { hint.textContent = 'Tap the seal to open your invitation'; hint.classList.add('pulse'); }
+      }).catch(function () { hint.textContent = ''; });
+    })
+    .catch(function () { hint.textContent = 'We couldn’t load your invitation. Check your connection and refresh.'; });
+
+
+  /* On the day of the event an accepted guest's link opens straight to their pass and table. */
+  function isNight() {
+    if (qs.get('night') === '1') return true;
+    var m = /dates=(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)\d\dZ(?:\/|%2F)(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)/.exec(D.cal || '');
+    if (!m) return false;
+    var start = Date.UTC(+m[1], m[2] - 1, +m[3], +m[4], +m[5]), end = Date.UTC(+m[6], m[7] - 1, +m[8], +m[9], +m[10]), now = Date.now();
+    return now >= start - 18 * 3600000 && now <= end + 8 * 3600000;
+  }
+  function passUrl() { return new URL('checkin.html', location.href).href.split('#')[0].split('?')[0] + '#' + token; }
+  function tonight() {
+    nightOn = true; opened = true;
+    $('invite').classList.add('night');
+    show(stage, false); show(hint, false); show($('pass'), false);
+    $('tname').textContent = D.name;
+    $('tlead').textContent = D.checked ? 'You’re checked in' : 'Your pass';
+    show($('tcap'), !D.checked);
+    if (D.table) { $('ttbl').textContent = 'Table ' + D.table; show($('ttbl'), true); }
+    if (window.QRCode && !$('tqr').firstChild) new QRCode($('tqr'), { text: passUrl(), width: 210, height: 210, colorDark: '#0B0B0B', colorLight: '#F3E7C6', correctLevel: QRCode.CorrectLevel.M });
+    show($('tonight'), true);
+  }
+
+  function fill() {
+    var e = D.event;
+    document.title = e.name + ' · Invitation';
+    $('edition').textContent = e.edition; $('event').textContent = e.name.toUpperCase();
+    $('name').textContent = D.name;
+    $('date').textContent = e.date; $('time').textContent = e.time; $('venue').textContent = e.venue; $('city').textContent = e.city; $('attire').textContent = e.attire;
+    $('host').textContent = e.host;
+    evening($('eve'), e);
+    if (e.by) { $('by').textContent = 'By ' + e.by; show($('by'), true); }
+    $('cal').href = D.cal;
+    $('note').value = D.note || '';
+    var box = $('questions');
+    D.questions.forEach(function (q, i) {
+      var cur = (D.answers || {})[q.q] || '', el;
+      if (q.type === 'choice') {
+        el = document.createElement('fieldset'); el.className = 'q';
+        var lg = document.createElement('legend'); lg.textContent = q.q; el.appendChild(lg);
+        var pills = document.createElement('div'); pills.className = 'pills';
+        q.options.forEach(function (o) {
+          var l = document.createElement('label'), inp = document.createElement('input'), s = document.createElement('span');
+          inp.type = 'radio'; inp.name = 'q' + i; inp.value = o; inp.checked = o === cur; s.textContent = o;
+          l.appendChild(inp); l.appendChild(s); pills.appendChild(l);
+        });
+        el.appendChild(pills);
+      } else {
+        el = document.createElement('div'); el.className = 'q';
+        var lb = document.createElement('label'); lb.className = 't'; lb.htmlFor = 'q' + i; lb.textContent = q.q + ' (optional)';
+        var ta = document.createElement('input'); ta.type = 'text'; ta.id = 'q' + i; ta.maxLength = 300; ta.value = cur;
+        el.appendChild(lb); el.appendChild(ta);
+      }
+      box.appendChild(el);
+    });
+  }
+
+  var ask = $('ask'), details = $('details'), done = $('done'), err = $('err');
+  function step(el) { [ask, details, done].forEach(function (x) { show(x, x === el); }); err.textContent = ''; }
+
+  function choose(a) {
+    if (a === 'yes') { step(details); return; }
+    send('no', $('no'));
+  }
+  $('yes').addEventListener('click', function () { choose('yes'); });
+  $('no').addEventListener('click', function () { choose('no'); });
+  $('back').addEventListener('click', function () { step(ask); });
+  $('change').addEventListener('click', function () { step(ask); });
+  $('note').addEventListener('input', function () { err.textContent = ''; });
+  $('questions').addEventListener('input', function () { err.textContent = ''; });
+
+  details.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var answers = {}, missing = '';
+    D.questions.forEach(function (q, i) {
+      if (q.type === 'choice') {
+        var c = details.querySelector('input[name="q' + i + '"]:checked');
+        if (c) answers[q.q] = c.value; else if (!missing) missing = q.q;
+      } else answers[q.q] = $('q' + i).value.trim();
+    });
+    if (missing) { err.textContent = 'Choose an option for “' + missing + '” first.'; return; }
+    send('yes', $('confirm'), answers);
+  });
+
+  function send(a, btn, answers) {
+    err.textContent = '';
+    var label = btn.textContent, all = document.querySelectorAll('.card button');
+    all.forEach(function (b) { b.disabled = true; });
+    btn.textContent = 'Sending…';
+    var finish = function () { all.forEach(function (b) { b.disabled = false; }); btn.textContent = label; };
+    fetch(API, { method: 'POST', body: JSON.stringify({ action: 'rsvp', token: token, answer: a, note: a === 'yes' ? $('note').value : '', answers: answers || {}, preview: preview }) })
+      .then(function (r) { return r.json(); })
+      .then(function (r) { finish(); if (!r.ok) throw 0; showDone(r.rsvp); })
+      .catch(function () { finish(); err.textContent = 'That didn’t go through. Try again.'; });
+  }
+
+  function confirmSeat(a) {
+    step(done);
+    $('dh').textContent = 'One moment…'; $('dp').textContent = '';
+    show($('pass'), false); show($('cal'), false); show($('sep'), false);
+    fetch(API, { method: 'POST', body: JSON.stringify({ action: 'confirm', token: token, answer: a, preview: preview }) })
+      .then(function (r) { return r.json(); })
+      .then(function (r) { if (!r.ok) throw 0; D.confirmed = r.confirmed; showDone(r.rsvp); })
+      .catch(function () { $('dh').textContent = 'That didn’t go through.'; $('dp').textContent = 'Refresh this page to try again.'; });
+  }
+
+  function showDone(v) {
+    var y = v === 'Attending', e = D.event;
+    step(done);
+    $('dh').textContent = y ? (D.confirmed ? 'You’re confirmed, ' + D.first + '.' : 'We look forward to seeing you, ' + D.first + '.') : 'You will be missed, ' + D.first + '.';
+    $('dp').textContent = y ? e.date + ' · Check-in ' + (e.checkin || e.time) + ' · ' + e.venue : 'Thank you for letting us know.';
+    if (y && D.table) { $('tbl').textContent = 'Table ' + D.table; show($('tbl'), true); }
+    show($('cal'), y); show($('sep'), y); show($('pass'), y && !nightOn);
+    if (nightOn && !y) { nightOn = false; $('invite').classList.remove('night'); show($('tonight'), false); }
+    if (y && window.QRCode && !$('qr').firstChild) {
+      new QRCode($('qr'), { text: passUrl(), width: 150, height: 150, colorDark: '#0B0B0B', colorLight: '#F3E7C6', correctLevel: QRCode.CorrectLevel.M });
+    }
+  }
+})();
+</script>
+</body>
+</html>
