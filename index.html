@@ -158,7 +158,7 @@ section{position:relative}
 .lb .x{position:absolute;top:10px;right:14px;width:44px;height:44px;border-radius:50%;border:1px solid #5A4C2C;background:#0B0B0B;color:var(--gold2);font-size:26px;line-height:1;cursor:pointer}
 
 /* programme */
-.prog{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:54px;counter-reset:step}
+.prog{display:grid;grid-template-columns:repeat(6,1fr);gap:22px;margin-top:54px;counter-reset:step}
 .step{position:relative;background:#FFFDF7;border:1px solid #E6DCC2;border-radius:6px;padding:40px 30px 34px;text-align:center;transition:transform .35s,box-shadow .35s,border-color .35s;overflow:hidden}
 .step::before{counter-increment:step;content:"0" counter(step);position:absolute;right:16px;top:6px;font-family:var(--serif);font-size:74px;line-height:1;color:rgba(169,128,31,.11);font-weight:600}
 .step::after{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,#C9A24B,#E7CF8A,#C9A24B);transform:scaleX(0);transform-origin:left;transition:transform .45s}
@@ -168,7 +168,8 @@ section{position:relative}
 .step .t{font-family:var(--serif);font-size:22px;color:#A9801F;font-weight:600;margin:0 0 4px;letter-spacing:.04em}
 .step h3{font-size:28px;color:#17140E;margin-bottom:10px}
 .step p{margin:0;color:#5A5241;font-size:16px}
-@media(max-width:860px){.prog{grid-template-columns:1fr}}
+.step{grid-column:span 2}.step:nth-child(n+4){grid-column:span 3}
+@media(max-width:860px){.prog{grid-template-columns:1fr}.step,.step:nth-child(n+4){grid-column:auto}}
 
 /* venue */
 .venue .wrap{display:grid;grid-template-columns:.9fr 1.1fr;gap:clamp(30px,5vw,70px);align-items:center}
@@ -278,8 +279,9 @@ footer p{margin:16px 0 0;font-size:11px;letter-spacing:.34em;text-transform:uppe
       <p class="eyebrow rv">The event</p>
       <h2 class="rv">An evening with <em>Goli Nutrition</em></h2>
       <div class="rule rv"></div>
-      <p class="lead rv">The Goli Gala returns for its second year. Join us at the Hilton Anaheim for a black tie evening with our partners and friends.</p>
-      <p class="lead rv">Check-in opens at 5 PM, followed by a cocktail hour on the rooftop deck and dinner in the California Ballroom.</p>
+      <p class="lead rv">The Goli Gala returns for its second year, bringing together an extraordinary community of creators, partners and friends for an unforgettable evening of recognition and celebration. More than just a gala, this is an opportunity to shine a spotlight on the talented individuals who inspire, innovate and make a meaningful impact within our community.</p>
+      <p class="lead rv">Join us at the Hilton Anaheim for an elegant black-tie affair, beginning with a rooftop cocktail reception, followed by an exquisite dinner, a special awards ceremony and exciting surprises throughout the evening.</p>
+      <p class="lead rv">Together, we'll celebrate achievements, strengthen connections and honor the incredible creators who make the Goli community what it is today.</p>
       <ul class="facts">
         <li class="rv"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><span><b>Date</b> &nbsp;Tuesday, March 2, 2027</span></li>
         <li class="rv" style="--d:.06s"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span><b>Time</b> &nbsp;Check-in at 5 PM PST</span></li>
@@ -308,19 +310,31 @@ footer p{margin:16px 0 0;font-size:11px;letter-spacing:.34em;text-transform:uppe
         <div class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9a3 3 0 0 0 0 6v3h16v-3a3 3 0 0 0 0-6V6H4v3z"/><path d="M14 6v12" stroke-dasharray="2 2.500"/></svg></div>
         <p class="t">5 PM</p>
         <h3>Check-in</h3>
-        <p>Arrive at the Hilton Anaheim and check in at the door.</p>
+        <p>Avalon Ballroom. Have your QR code ready.</p>
       </article>
-      <article class="step rv" style="--d:.1s">
+      <article class="step rv" style="--d:0.08s">
         <div class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14l-7 8-7-8zM12 12v8M8 20h8M8 7h8"/></svg></div>
-        <p class="t">Rooftop deck</p>
+        <p class="t">5 to 7 PM</p>
         <h3>Cocktail hour</h3>
-        <p>Drinks on the rooftop deck before dinner.</p>
+        <p>On the rooftop, 4th floor.</p>
       </article>
-      <article class="step rv" style="--d:.2s">
+      <article class="step rv" style="--d:0.16s">
+        <div class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0V4zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.500 20h7M10 17h4"/></svg></div>
+        <p class="t">7:30 to 10 PM</p>
+        <h3>Awards</h3>
+        <p>California Ballroom, 2nd floor.</p>
+      </article>
+      <article class="step rv" style="--d:0.24s">
         <div class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5.500"/><circle cx="12" cy="12" r="2.200"/><path d="M3.500 4v6a1.500 1.500 0 0 0 3 0V4M5 10v10M20 4c-1.700 1-2.500 3-2.500 6H20v10"/></svg></div>
-        <p class="t">California Ballroom</p>
+        <p class="t">7:30 to 9:30 PM</p>
         <h3>Dinner</h3>
-        <p>Dinner is served in the California Ballroom.</p>
+        <p>Served in the California Ballroom.</p>
+      </article>
+      <article class="step rv" style="--d:0.32s">
+        <div class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/></svg></div>
+        <p class="t">10 PM</p>
+        <h3>After-party</h3>
+        <p>The night continues.</p>
       </article>
     </div>
   </div>
@@ -350,6 +364,7 @@ footer p{margin:16px 0 0;font-size:11px;letter-spacing:.34em;text-transform:uppe
       <h2 class="rv">Hilton <em>Anaheim</em></h2>
       <div class="rule rv"></div>
       <p class="addr rv"><small>California Ballroom</small>777 W Convention Way<br>Anaheim, CA 92802</p>
+      <p class="lead rv">Check-in is at the Avalon Ballroom. Cocktail hour is on the rooftop, 4th floor. The awards ceremony is in the California Ballroom, 2nd floor. Complimentary valet parking is included for all guests.</p>
       <div class="cta rv">
         <a class="btn gold" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=Hilton+Anaheim%2C+777+W+Convention+Way%2C+Anaheim%2C+CA+92802">Get directions</a>
         <a class="btn line" href="#" data-cal>Add to calendar</a>
@@ -388,12 +403,22 @@ footer p{margin:16px 0 0;font-size:11px;letter-spacing:.34em;text-transform:uppe
       <p class="eyebrow c rv">Questions</p>
       <h2 class="rv">Good to <em>know</em></h2>
       <div class="rule c rv"></div>
+      <p class="lead rv" style="margin:0 auto">Your guide to The Goli Gala.</p>
     </div>
     <div class="faq">
-      <details class="rv" open><summary>When and where is the Goli Gala?</summary><p>Tuesday, March 2, 2027, at the Hilton Anaheim, 777 W Convention Way, Anaheim, CA 92802. Dinner is in the California Ballroom.</p></details>
-      <details class="rv"><summary>What time should I arrive?</summary><p>Check-in opens at 5 PM PST. The cocktail hour on the rooftop deck follows check-in.</p></details>
-      <details class="rv"><summary>What should I wear?</summary><p>Black tie. A tuxedo or dark formal suit, or a floor-length gown or formal evening wear.</p></details>
-      <details class="rv"><summary>Where is the cocktail hour?</summary><p>On the rooftop deck at the Hilton Anaheim, after check-in.</p></details>
+      <details class="rv" open><summary>When and where is The Goli Gala?</summary><p>The second annual Goli Gala will take place on March 2, 2027, at the Hilton Anaheim in Anaheim, California.</p></details>
+      <details class="rv"><summary>What time should I arrive?</summary><p>Guests are kindly requested to arrive at 5:00 PM to allow time for check-in and enjoy the full evening experience.</p></details>
+      <details class="rv"><summary>Where do I check in upon arrival?</summary><p>Guest check-in will take place at the Avalon Ballroom.</p></details>
+      <details class="rv"><summary>What do I need to present at check-in?</summary><p>Please have your unique QR code, sent to you via email, readily available upon arrival for a seamless check-in experience.</p></details>
+      <details class="rv"><summary>What is the dress code?</summary><p>Black tie. We invite you to dress to impress for an elegant evening of celebration.</p></details>
+      <details class="rv"><summary>What time does cocktail hour begin?</summary><p>Cocktail hour will begin immediately following check-in. Enjoy refreshments, mingle with fellow guests and explore the exciting experiences awaiting you.</p></details>
+      <details class="rv"><summary>Where will cocktail hour take place?</summary><p>Join us on the rooftop, located on the 4th floor of the Hilton Anaheim, accessible via escalators or stairs.</p></details>
+      <details class="rv"><summary>Where will the awards ceremony take place?</summary><p>The awards ceremony will take place in the California Ballroom, located on the 2nd floor, accessible via elevators or escalators.</p></details>
+      <details class="rv"><summary>What can I expect throughout the evening?</summary><p>An unforgettable evening featuring an elegant dinner, an awards ceremony, exciting interactive experiences and a few special surprises along the way.</p></details>
+      <details class="rv"><summary>Is valet parking available?</summary><p>Yes! Complimentary valet parking is included for all Goli Gala guests.</p></details>
+      <details class="rv"><summary>Is there a preferred hotel rate for gala guests?</summary><p>Yes, a special room block code will be provided to guests interested in staying at the Hilton Anaheim.</p></details>
+      <details class="rv"><summary>Can dietary restrictions and food allergies be accommodated?</summary><p>Absolutely! Please indicate any dietary requirements or food allergies when completing your RSVP so we can accommodate your needs.</p></details>
+      <details class="rv"><summary>Who can I contact if I have additional questions?</summary><p>Our team is happy to assist you. Please reach out to us at <a href="mailto:thegoligala@gmail.com">thegoligala@gmail.com</a> for any additional questions or assistance.</p></details>
     </div>
   </div>
 </section>
@@ -414,7 +439,7 @@ footer p{margin:16px 0 0;font-size:11px;letter-spacing:.34em;text-transform:uppe
 
 <footer>
   <a class="brand" href="#top">GOLI <b>GALA</b></a>
-  <p>The Second Annual &nbsp;·&nbsp; Goli Nutrition</p>
+  <p>The Second Annual &nbsp;·&nbsp; Goli Nutrition &nbsp;·&nbsp; <a href="mailto:thegoligala@gmail.com" style="color:inherit">thegoligala@gmail.com</a></p>
 </footer>
 
 <script>
@@ -440,7 +465,7 @@ footer p{margin:16px 0 0;font-size:11px;letter-spacing:.34em;text-transform:uppe
   /* calendar file */
   var stamp = function (ms) { return new Date(ms).toISOString().replace(/[-:]|\.\d{3}/g, ''); };
   var ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Goli Gala//EN', 'BEGIN:VEVENT', 'UID:goli-gala-2027@thegoligala2027.com', 'DTSTAMP:' + stamp(Date.now()), 'DTSTART:' + stamp(START), 'DTEND:' + stamp(END),
-    'SUMMARY:The Second Annual Goli Gala', 'LOCATION:Hilton Anaheim\\, California Ballroom\\, 777 W Convention Way\\, Anaheim\\, CA 92802', 'DESCRIPTION:Check-in at 5 PM PST. Black tie.\\nhttps://thegoligala2027.com', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+    'SUMMARY:The Second Annual Goli Gala', 'LOCATION:Hilton Anaheim\\, California Ballroom\\, 777 W Convention Way\\, Anaheim\\, CA 92802', 'DESCRIPTION:Check-in at 5 PM PST in the Avalon Ballroom. Cocktail hour 5 to 7 PM on the rooftop. Awards and dinner from 7:30 PM in the California Ballroom. Black tie.\\nhttps://thegoligala2027.com', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
   var icsUrl = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(ics);
   document.querySelectorAll('[data-cal]').forEach(function (a) { a.href = icsUrl; a.download = 'goli-gala-2027.ics'; });
 
