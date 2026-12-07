@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#060606">
+<title>The Details · Goli Gala</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../site.css">
+<style>
+.gate{min-height:100svh;display:grid;place-items:center;padding:110px 0 70px;position:relative;overflow:hidden}
+.gate::before{content:"";position:absolute;left:50%;top:46%;width:min(820px,130vw);aspect-ratio:1;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(201,162,75,.13),transparent 62%)}
+.lock{position:relative;width:min(460px,100% - 36px);text-align:center;padding:52px clamp(24px,5vw,46px) 44px;background:linear-gradient(170deg,#14110B,#0A0907 55%);border:1px solid #4A3F24;box-shadow:0 50px 120px -30px #000,inset 0 0 0 6px #0A0907,inset 0 0 0 7px rgba(201,162,75,.28)}
+.lock .ic{width:62px;height:62px;border-radius:50%;margin:0 auto 24px;display:grid;place-items:center;color:var(--gold2);border:1px solid #5A4C2C;background:rgba(201,162,75,.07)}
+.lock h1{font-size:clamp(36px,6vw,48px)}
+.lock p.say{color:#D9CFB4;margin:14px 0 28px}
+.lock .field input{text-align:center;letter-spacing:.3em;text-transform:uppercase;font-size:19px;font-weight:400}
+.lock .btn{width:100%;margin-top:16px}
+.lock .msg{margin-top:14px}
+
+.sec{padding:clamp(64px,9vw,110px) 0}
+.sec h2{font-size:clamp(36px,5vw,60px)}
+.rule{width:64px;height:2px;background:linear-gradient(90deg,var(--gold),var(--gold2));margin:24px 0 30px}
+.rule.c{margin-inline:auto}
+.top{padding-top:150px;text-align:center}
+.top h1{font-size:clamp(50px,8vw,104px);letter-spacing:.04em}
+.top h1 small{display:block;font-size:.3em;font-style:italic;color:var(--gold2);font-weight:400;letter-spacing:.03em;margin-bottom:12px}
+.about{max-width:760px;margin:44px auto 0;text-align:left}
+.about p{font-size:clamp(17px,1.5vw,19px);color:#D9CFB4;margin:0 0 18px}
+.facts{display:grid;grid-template-columns:repeat(4,1fr);margin:54px 0 0;border-block:1px solid var(--line)}
+.facts div{padding:28px 14px;text-align:center;border-left:1px solid var(--line)}
+.facts div:first-child{border-left:0}
+.facts dt{font-size:10px;letter-spacing:.34em;text-transform:uppercase;color:var(--gold);font-weight:500}
+.facts dd{margin:10px 0 0;font-family:var(--serif);font-size:clamp(20px,2.2vw,26px)}
+.cream{background:#F6F0E1;color:#1B1811}
+.cream h2{color:#17140E}.cream em{color:#A9801F}.cream .eyebrow{color:#9A7420}.cream .eyebrow::before,.cream .eyebrow::after{background:#9A7420}
+.prog{display:grid;grid-template-columns:repeat(6,1fr);gap:20px;margin-top:50px;counter-reset:step}
+.step{grid-column:span 2;position:relative;background:#FFFDF7;border:1px solid #E6DCC2;border-radius:4px;padding:38px 26px 32px;text-align:center;overflow:hidden}
+.step:nth-child(n+4){grid-column:span 3}
+.step::before{counter-increment:step;content:"0" counter(step);position:absolute;right:14px;top:4px;font-family:var(--serif);font-size:70px;line-height:1;color:rgba(169,128,31,.11);font-weight:600}
+.step .t{font-family:var(--serif);font-size:22px;color:#A9801F;font-weight:600;margin:0 0 4px;letter-spacing:.04em}
+.step h3{font-size:28px;color:#17140E;margin-bottom:10px}
+.step p{margin:0;color:#5A5241;font-size:16px}
+.venue .wrap{display:grid;grid-template-columns:1fr 1fr;gap:clamp(30px,5vw,70px);align-items:center}
+.addr{font-family:var(--serif);font-size:clamp(24px,2.6vw,30px);line-height:1.3;margin:0 0 20px}
+.venue p.note{color:#D9CFB4;margin:0 0 28px}
+.cta{display:flex;flex-wrap:wrap;gap:14px}
+.venue figure{margin:0;aspect-ratio:4/3;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(201,162,75,.3)}
+.venue figure img{width:100%;height:100%;object-fit:cover;filter:saturate(.85) brightness(.9)}
+.faq{max-width:860px;margin:44px auto 0}
+.faq details{border-bottom:1px solid #DDD2B6}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:22px 4px;font-family:var(--serif);font-size:clamp(21px,2.3vw,26px);color:#17140E;font-weight:500}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"";flex:none;width:34px;height:34px;border-radius:50%;border:1px solid #C9A24B;background:linear-gradient(#8A6A22,#8A6A22) center/12px 1.500px no-repeat,linear-gradient(#8A6A22,#8A6A22) center/1.500px 12px no-repeat;transition:transform .35s,background-color .35s}
+.faq details[open] summary::after{transform:rotate(45deg);background-color:#F0E2B6}
+.faq p{margin:0;padding:0 60px 24px 4px;color:#4A4333}
+.faq a{color:#8A6A22}
+@media(max-width:860px){.prog{grid-template-columns:1fr}.step,.step:nth-child(n+4){grid-column:auto}.venue .wrap{grid-template-columns:1fr}.facts{grid-template-columns:1fr 1fr}.facts div:nth-child(3){border-left:0}.facts div:nth-child(n+3){border-top:1px solid var(--line)}.faq p{padding-right:10px}}
+@media(max-width:480px){.cta{flex-direction:column}.cta .btn{width:100%}}
+</style>
+</head>
+<body>
+
+<header class="nav solid">
+  <div class="wrap">
+    <a class="brand" href="../" aria-label="Goli Gala home">GOLI <b>GALA</b></a>
+    <button class="navlink" id="leave" type="button" hidden style="background:none;border:0;cursor:pointer;font-family:inherit">Lock</button>
+  </div>
+</header>
+
+<main>
+  <section class="gate" id="gate">
+    <form class="lock" id="lockform" novalidate>
+      <div class="ic" aria-hidden="true"><svg width="22" height="26" viewBox="0 0 13 15" fill="none" stroke="currentColor" stroke-width="1"><rect x="1" y="6.500" width="11" height="7.500" rx="1"/><path d="M3.500 6.500V4a3 3 0 0 1 6 0v2.500"/></svg></div>
+      <h1>The <em>details</em></h1>
+      <p class="say">Enter the access code from your invitation.</p>
+      <div class="field"><label for="code">Access code</label><input id="code" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" required></div>
+      <button class="btn gold" type="submit" id="go">Enter</button>
+      <p class="msg" id="msg" role="alert"></p>
+    </form>
+  </section>
+  <div id="content" hidden></div>
+</main>
+
+<footer>
+  <a class="brand" href="../">GOLI <b>GALA</b></a>
+  <p>The Second Annual &nbsp;·&nbsp; Goli Nutrition</p>
+</footer>
+
+<script src="../config.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var KEY = 'gala-code', form = $('lockform'), input = $('code'), msg = $('msg'), go = $('go');
+  function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+  function add(parent) { for (var i = 1; i < arguments.length; i++) parent.appendChild(arguments[i]); return parent; }
+  function store(v) { try { if (v) sessionStorage.setItem(KEY, v); else sessionStorage.removeItem(KEY); } catch (e) {} }
+  function stored() { try { return sessionStorage.getItem(KEY) || ''; } catch (e) { return ''; } }
+
+  function head(label, title, accent, center) {
+    var w = el('div'); if (center) w.style.textAlign = 'center';
+    var h = el('h2'); h.appendChild(document.createTextNode(title + ' ')); h.appendChild(el('em', '', accent));
+    return add(w, el('p', 'eyebrow' + (center ? ' c' : ''), label), h, el('div', 'rule' + (center ? ' c' : '')));
+  }
+
+  function render(d) {
+    var c = $('content'); c.textContent = '';
+
+    var top = el('section', 'sec top'), tw = el('div', 'wrap'), h1 = el('h1');
+    add(h1, el('small', '', 'The Second Annual'), document.createTextNode('GOLI GALA'));
+    var about = el('div', 'about'); d.about.forEach(function (p) { about.appendChild(el('p', '', p)); });
+    var facts = el('dl', 'facts'); d.facts.forEach(function (f) { facts.appendChild(add(el('div'), el('dt', '', f[0]), el('dd', '', f[1]))); });
+    add(tw, el('p', 'eyebrow c', 'The details'), h1, about, facts); top.appendChild(tw); c.appendChild(top);
+
+    var ev = el('section', 'sec cream'), ew = el('div', 'wrap'), prog = el('div', 'prog');
+    d.schedule.forEach(function (s) { prog.appendChild(add(el('article', 'step'), el('p', 't', s[0]), el('h3', '', s[1]), el('p', '', s[2]))); });
+    add(ew, head('The evening', 'How the night', 'unfolds', true), prog); ev.appendChild(ew); c.appendChild(ev);
+
+    var ve = el('section', 'sec venue'), vw = el('div', 'wrap'), left = el('div'), addr = el('p', 'addr');
+    d.venue.lines.forEach(function (l, i) { if (i) addr.appendChild(el('br')); addr.appendChild(document.createTextNode(l)); });
+    var cta = el('div', 'cta'), dir = el('a', 'btn gold', 'Get directions'); dir.href = d.venue.map; dir.target = '_blank'; dir.rel = 'noopener';
+    var cal = el('a', 'btn line', 'Add to calendar'), k = d.calendar;
+    var esc = function (s) { return String(s).replace(/([,;\\])/g, '\\$1'); };
+    cal.href = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Goli Gala//EN', 'BEGIN:VEVENT', 'UID:goli-gala-2027@thegoligala2027.com', 'DTSTAMP:' + new Date().toISOString().replace(/[-:]|\.\d{3}/g, ''), 'DTSTART:' + k.start, 'DTEND:' + k.end, 'SUMMARY:' + esc(k.title), 'LOCATION:' + esc(k.location), 'DESCRIPTION:' + esc(k.text), 'END:VEVENT', 'END:VCALENDAR'].join('\r\n'));
+    cal.download = 'goli-gala-2027.ics';
+    add(cta, dir, cal);
+    add(left, head('The venue', d.venue.name.split(' ')[0], d.venue.name.split(' ').slice(1).join(' ')), addr, el('p', 'note', d.venue.note), cta);
+    var fig = el('figure'), im = el('img'); im.src = '../img/hall.jpg'; im.alt = ''; im.loading = 'lazy'; fig.appendChild(im);
+    add(vw, left, fig); ve.appendChild(vw); c.appendChild(ve);
+
+    var fq = el('section', 'sec cream'), fw = el('div', 'wrap'), list = el('div', 'faq');
+    d.faq.forEach(function (q, i) {
+      var det = el('details'), p = el('p'), at = q[1].indexOf(d.contact);
+      if (at > -1) { var a = el('a', '', d.contact); a.href = 'mailto:' + d.contact; add(p, document.createTextNode(q[1].slice(0, at)), a, document.createTextNode(q[1].slice(at + d.contact.length))); }
+      else p.textContent = q[1];
+      if (!i) det.open = true;
+      list.appendChild(add(det, el('summary', '', q[0]), p));
+    });
+    add(fw, head('Good to know', 'Your guide to', 'The Goli Gala', true), list); fq.appendChild(fw); c.appendChild(fq);
+
+    $('gate').hidden = true; c.hidden = false; $('leave').hidden = false; window.scrollTo(0, 0);
+  }
+
+  function ask(code, quiet) {
+    go.disabled = true; go.textContent = 'Checking'; msg.textContent = '';
+    fetch(window.GALA_API, { method: 'POST', body: JSON.stringify({ action: 'details', code: code }) })
+      .then(function (r) { return r.json(); })
+      .then(function (r) {
+        go.disabled = false; go.textContent = 'Enter';
+        if (r.ok && r.details) { store(code); render(r.details); }
+        else { store(''); if (!quiet) { msg.textContent = 'That code was not recognised.'; input.classList.add('bad'); input.select(); } }
+      })
+      .catch(function () { go.disabled = false; go.textContent = 'Enter'; if (!quiet) msg.textContent = 'Could not check the code. Please try again.'; });
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault(); input.classList.remove('bad');
+    var v = input.value.trim(); if (!v) { msg.textContent = 'Enter your access code.'; input.focus(); return; }
+    ask(v, false);
+  });
+  $('leave').addEventListener('click', function () { store(''); $('content').hidden = true; $('content').textContent = ''; $('gate').hidden = false; $('leave').hidden = true; input.value = ''; input.focus(); });
+
+  var saved = stored(); if (saved) ask(saved, true);
+})();
+</script>
+</body>
+</html>
