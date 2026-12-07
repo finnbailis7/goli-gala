@@ -20,7 +20,7 @@ main{position:relative;z-index:1}
 
 /* hero: one photograph, kept dark */
 .hero{position:relative;min-height:100svh;display:grid;place-items:center;text-align:center;padding:120px 0 120px;overflow:hidden;isolation:isolate}
-.hero .bg{position:absolute;inset:-4%;z-index:-4;background:url(img/chandelier.jpg) 50% 62%/cover no-repeat;filter:saturate(.7) brightness(.5);animation:drift 34s ease-in-out infinite alternate}
+.hero .bg{position:absolute;inset:-4%;z-index:-4;background:url(img/chandelier.jpg) 50% 62%/cover no-repeat;filter:brightness(.62);animation:drift 34s ease-in-out infinite alternate}
 @keyframes drift{from{transform:scale(1)}to{transform:scale(1.08)}}
 .hero::before{content:"";position:absolute;inset:0;z-index:-3;background:radial-gradient(ellipse at 50% 46%,rgba(5,5,5,.5) 0%,rgba(5,5,5,.84) 55%,#050505 92%),linear-gradient(180deg,rgba(5,5,5,.75) 0%,transparent 30%,transparent 60%,#050505 100%)}
 .hero .eyebrow{animation:rise 1.4s cubic-bezier(.2,.7,.2,1) .2s both}
@@ -54,9 +54,9 @@ main{position:relative;z-index:1}
 .bar i{display:block;height:100%;background:var(--gold2);transform-origin:left;transform:scaleX(var(--p,0))}
 
 /* reel: full-screen photographs that dissolve into each other as you scroll */
-.reel{position:relative;height:calc(100svh * 4.8);background:#050505}
+.reel{position:relative;height:calc(100svh * 3.4);background:#050505}
 .stage{position:sticky;top:0;height:100svh;overflow:hidden;opacity:var(--in,0)}
-.s{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--pos,50% 50%);opacity:0;will-change:opacity,transform;filter:saturate(.9) contrast(1.04)}
+.s{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--pos,50% 50%);opacity:0;will-change:opacity,transform}
 .stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#050505 0%,rgba(5,5,5,0) 20%,rgba(5,5,5,0) 78%,#050505 100%),radial-gradient(ellipse at 50% 50%,transparent 55%,rgba(5,5,5,.55) 100%)}
 .stage .bar{z-index:2}
 @media(max-width:720px){.s{object-position:var(--posm,var(--pos,50% 50%))}}
@@ -134,11 +134,9 @@ dialog[open]::backdrop{animation:fadein .6s both}
 
 <section class="reel" id="reel" aria-label="Photographs from last year">
   <div class="stage" id="stage">
-    <img class="s" src="img/carpet.jpg" width="2000" height="1333" alt="The red carpet in front of a black wall printed with The Goli Gala in gold" style="--pos:30% 55%;--posm:16% 50%">
-    <img class="s" src="img/trophies.jpg" width="2000" height="1333" loading="lazy" alt="Gold Goli Gala awards lined up on a black table" style="--posm:42% 50%">
-    <img class="s" src="img/hall.jpg" width="1333" height="2000" loading="lazy" alt="A corridor of black drapes under gold chandeliers" style="--pos:50% 30%;--posm:50% 50%">
-    <img class="s" src="img/performer.jpg" width="2000" height="1333" loading="lazy" alt="A performer with four glowing fans on the Goli Gala stage" style="--pos:50% 40%;--posm:46% 50%">
-    <img class="s" src="img/sax.jpg" width="2000" height="1333" loading="lazy" alt="A saxophonist in a gold jacket playing to the room" style="--pos:50% 35%;--posm:44% 50%">
+    <img class="s" src="img/trophies.jpg" width="1600" height="1067" alt="Gold Goli Gala awards lined up on a black table" style="--posm:46% 50%">
+    <img class="s" src="img/table.jpg" width="1640" height="1000" loading="lazy" alt="A table set with glassware and Goli Gala gift boxes" style="--pos:50% 60%;--posm:50% 50%">
+    <img class="s" src="img/sax.jpg" width="1440" height="960" loading="lazy" alt="A saxophonist in a gold jacket playing to the room" style="--pos:50% 40%;--posm:52% 50%">
   </div>
 </section>
 
