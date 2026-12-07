@@ -52,3 +52,93 @@ footer p{margin:16px 0 0;font-size:10px;letter-spacing:.36em;text-transform:uppe
 @keyframes shine{0%,18%{background-position:120% 0}60%,100%{background-position:-60% 0}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}html{scroll-behavior:auto}.shine{color:var(--cream);background:none}}
 @media(max-width:480px){.brand{font-size:18px;letter-spacing:.22em}}
+
+/* page links in the header */
+.navlinks{display:flex;align-items:center;gap:clamp(16px,2.6vw,36px)}
+button.navlink{background:none;border:0;cursor:pointer;font-family:inherit}
+.navlink.on{opacity:1;color:var(--gold2)}
+@media(max-width:700px){.nav .wrap{flex-direction:column;justify-content:center;height:auto;gap:6px;padding:14px 0 10px}.navlinks{gap:22px}.navlink{font-size:10px;letter-spacing:.2em;padding:4px 0}.nav .brand{font-size:17px}}
+
+/* the one quiet button, and a text link beneath it */
+.apply{display:inline-block;font-family:var(--sans);font-size:11px;font-weight:500;letter-spacing:.34em;text-transform:uppercase;text-decoration:none;color:var(--cream);background:transparent;border:1px solid rgba(201,162,75,.75);border-radius:0;padding:21px 40px;cursor:pointer;transition:background .5s,color .5s,border-color .5s,letter-spacing .5s}
+.apply:hover{background:var(--gold2);border-color:var(--gold2);color:#0B0B0B;letter-spacing:.38em}
+.apply[disabled]{opacity:.6;cursor:default}
+.textlink{display:block;width:max-content;max-width:100%;margin:26px auto 0;font-size:11px;font-weight:400;letter-spacing:.28em;text-transform:uppercase;color:var(--gold2);text-decoration:none;padding-bottom:6px;border-bottom:1px solid rgba(201,162,75,.45);transition:border-color .4s,color .4s}
+.textlink:hover{color:var(--cream);border-color:var(--gold2)}
+@media(max-width:480px){.apply{padding:20px 22px;letter-spacing:.26em}.apply:hover{letter-spacing:.26em}.textlink{letter-spacing:.2em;font-size:10px}}
+
+.field select{width:100%;font:300 17px var(--sans);color:var(--cream);background:rgba(255,255,255,.03) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23C9A24B' stroke-width='1.4'/%3E%3C/svg%3E") right 16px center no-repeat;border:1px solid #3A311D;border-radius:2px;padding:15px 42px 15px 16px;-webkit-appearance:none;appearance:none;cursor:pointer}
+.field select:focus{outline:none;border-color:var(--gold2)}
+.field select.bad{border-color:#B4553F}
+.field select option{background:#12100C;color:#F3E7C6}
+
+footer .goli{color:#E3262E}
+
+/* small things */
+::selection{background:#C9A24B;color:#0B0B0B}
+html{scrollbar-width:thin;scrollbar-color:#4A3F24 #050505}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-track{background:#050505}
+::-webkit-scrollbar-thumb{background:#3A311D;border-radius:9px;border:2px solid #050505}
+::-webkit-scrollbar-thumb:hover{background:#8A6A22}
+.red{background:#E3262E!important}
+
+/* pages dissolve into each other */
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:vt-out .32s ease both}
+::view-transition-new(root){animation:vt-in .5s ease both}
+@keyframes vt-out{to{opacity:0}}
+@keyframes vt-in{from{opacity:0}}
+@supports not (view-transition-name:none){body{animation:vt-in .6s ease both}}
+@media(prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}}
+
+/* form pages (nominate, apply) */
+.page{min-height:100svh;padding:clamp(150px,20vh,210px) 0 clamp(70px,10vw,120px);position:relative;overflow:hidden}
+.page::before{content:"";position:absolute;left:50%;top:0;width:min(1000px,140vw);aspect-ratio:1;transform:translate(-50%,-38%);background:radial-gradient(circle,rgba(201,162,75,.12),transparent 62%);pointer-events:none}
+.head{position:relative;text-align:center;max-width:760px;margin:0 auto}
+.head h1{font-size:clamp(38px,6.4vw,84px);font-weight:400}
+.head p.say{color:#D9CFB4;margin:22px auto 0;max-width:44ch}
+.card{position:relative;width:min(640px,100%);margin:clamp(40px,6vw,64px) auto 0;padding:clamp(30px,5vw,54px) clamp(22px,5vw,52px);background:linear-gradient(170deg,#14110B,#0A0907 55%);border:1px solid #4A3F24;box-shadow:0 50px 120px -30px #000,inset 0 0 0 6px #0A0907,inset 0 0 0 7px rgba(201,162,75,.28)}
+.card.wide{width:min(760px,100%)}
+.fields{display:grid;gap:22px}
+.fields.two{grid-template-columns:1fr 1fr;gap:22px 18px}
+.fields.two .full{grid-column:1/-1}
+@media(max-width:560px){.fields.two{grid-template-columns:1fr}}
+.trap{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.send{margin-top:30px;display:grid;gap:14px;justify-items:center}
+.send .apply{width:100%}
+.done{text-align:center;padding:14px 0 6px}
+.done .seal{width:70px;height:70px;border-radius:50%;margin:0 auto 24px;display:grid;place-items:center;border:1px solid var(--gold);color:var(--gold2)}
+.done h2{font-size:clamp(30px,4.4vw,42px);font-weight:400}
+.done p{color:#D9CFB4;margin:14px auto 28px;max-width:44ch}
+.done .no{font-family:var(--serif);font-size:clamp(34px,5vw,50px);color:var(--gold2);letter-spacing:.06em;margin:8px auto 6px;font-variant-numeric:lining-nums}
+.done .nolabel{font-size:10px;letter-spacing:.36em;text-indent:.36em;text-transform:uppercase;color:var(--gold);margin:26px auto 0}
+.intro{margin:0 0 34px;padding-bottom:30px;border-bottom:1px solid var(--line);color:#D9CFB4;font-size:16px}
+.intro p{margin:0 0 12px}
+.intro .first{font-family:var(--serif);font-style:italic;font-size:24px;color:var(--gold2);text-align:center;margin-bottom:16px}
+.intro .when{font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);text-align:center;font-weight:500;margin:18px 0}
+.intro .fine{font-size:14px;color:var(--mute);margin-bottom:0}
+
+/* nominate and apply: quieter. Gold is kept for the small label and the button only */
+.page::before{display:none}
+.page .head h1 em{color:inherit}
+.page .head p.say{color:var(--mute)}
+.page .card{background:#0A0A09;border:1px solid #26221A;box-shadow:none}
+.page .field label{color:#A39A84;font-weight:400}
+.page .field input,.page .field select{background-color:transparent;border-color:#2B2720}
+.page .field input:focus,.page .field select:focus{border-color:var(--gold);background-color:transparent}
+.page .intro{color:#BDB5A0;border-bottom-color:#1F1C16}
+.page .intro .first{color:var(--cream)}
+.page .intro .when{color:#A39A84;font-weight:400}
+.page .done .seal{border-color:#3A352B;color:var(--cream)}
+.page .done .nolabel{color:#A39A84}
+.page .done .no{color:var(--cream)}
+.page .done p{color:#BDB5A0}
+
+/* application intro: one centred column */
+.page .intro{text-align:center;max-width:52ch;margin:0 auto 38px;padding-bottom:34px;font-size:16px;line-height:1.65}
+.page .intro p{margin:0 0 14px;text-wrap:pretty}
+.page .intro .first{font-size:clamp(26px,3.4vw,32px);margin-bottom:10px}
+.page .intro .first .r{color:#E3262E}
+.page .intro .when{font-size:11px;letter-spacing:.3em;margin:0 0 26px}
+.page .intro .fine{font-size:13px;color:#8F8775;margin:22px auto 0;max-width:46ch}

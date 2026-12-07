@@ -6,20 +6,31 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#060606">
-<title>The Details · Goli Gala</title>
+<title>The Details · The Goli Gala</title>
+<link rel="icon" type="image/png" href="../favicon.png">
+<link rel="icon" type="image/png" sizes="64x64" href="../img/icon-64.png">
+<link rel="apple-touch-icon" href="../img/icon-180.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="The Goli Gala">
+<meta property="og:title" content="The Goli Gala">
+<meta property="og:description" content="Second Annual. 2027.">
+<meta property="og:image" content="https://thegoligala2027.com/img/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../site.css">
+<link rel="stylesheet" href="../site.css?v=5">
 <style>
-.gate{min-height:100svh;display:grid;place-items:center;padding:110px 0 70px;position:relative;overflow:hidden}
+.gate{min-height:100svh;display:grid;place-items:center;padding:130px 0 70px;position:relative;overflow:hidden}
 .gate::before{content:"";position:absolute;left:50%;top:46%;width:min(820px,130vw);aspect-ratio:1;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(201,162,75,.13),transparent 62%)}
 .lock{position:relative;width:min(460px,100% - 36px);text-align:center;padding:52px clamp(24px,5vw,46px) 44px;background:linear-gradient(170deg,#14110B,#0A0907 55%);border:1px solid #4A3F24;box-shadow:0 50px 120px -30px #000,inset 0 0 0 6px #0A0907,inset 0 0 0 7px rgba(201,162,75,.28)}
 .lock .ic{width:62px;height:62px;border-radius:50%;margin:0 auto 24px;display:grid;place-items:center;color:var(--gold2);border:1px solid #5A4C2C;background:rgba(201,162,75,.07)}
 .lock h1{font-size:clamp(36px,6vw,48px)}
 .lock p.say{color:#D9CFB4;margin:14px 0 28px}
 .lock .field input{text-align:center;letter-spacing:.3em;text-transform:uppercase;font-size:19px;font-weight:400}
-.lock .btn{width:100%;margin-top:16px}
+.lock .apply{width:100%;margin-top:16px}
 .lock .msg{margin-top:14px}
 
 .sec{padding:clamp(64px,9vw,110px) 0}
@@ -27,7 +38,7 @@
 .rule{width:64px;height:2px;background:linear-gradient(90deg,var(--gold),var(--gold2));margin:24px 0 30px}
 .rule.c{margin-inline:auto}
 .top{padding-top:150px;text-align:center}
-.top h1{font-size:clamp(50px,8vw,104px);letter-spacing:.04em}
+.top h1{font-size:clamp(32px,7.4vw,100px);letter-spacing:.04em}
 .top h1 small{display:block;font-size:.3em;font-style:italic;color:var(--gold2);font-weight:400;letter-spacing:.03em;margin-bottom:12px}
 .about{max-width:720px;margin:44px auto 0;text-align:center;text-wrap:pretty}
 .about p{font-size:clamp(17px,1.5vw,19px);color:#D9CFB4;margin:0 0 18px}
@@ -60,15 +71,20 @@
 .faq p{margin:0;padding:0 60px 24px 4px;color:#4A4333}
 .faq a{color:#8A6A22}
 @media(max-width:860px){.prog{grid-template-columns:1fr}.step,.step:nth-child(n+4){grid-column:auto}.venue .wrap{grid-template-columns:1fr}.facts{grid-template-columns:1fr 1fr}.facts div:nth-child(3){border-left:0}.facts div:nth-child(n+3){border-top:1px solid var(--line)}.faq p{padding-right:10px}}
-@media(max-width:480px){.cta{flex-direction:column}.cta .btn{width:100%}}
+@media(max-width:480px){.cta{flex-direction:column}.cta .apply{width:100%;text-align:center}}
 </style>
 </head>
 <body>
 
 <header class="nav solid">
   <div class="wrap">
-    <a class="brand" href="../" aria-label="Goli Gala home">GOLI <b>GALA</b></a>
-    <button class="navlink" id="leave" type="button" hidden style="background:none;border:0;cursor:pointer;font-family:inherit">Lock</button>
+    <a class="brand" href="../" aria-label="The Goli Gala home">THE GOLI <b>GALA</b></a>
+    <nav class="navlinks" aria-label="Pages">
+      <a class="navlink" href="../nominations/">Nominate</a>
+      <a class="navlink" href="../apply/">Apply</a>
+      <a class="navlink on" href="./" aria-current="page"><svg width="13" height="15" viewBox="0 0 13 15" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><rect x="1" y="6.500" width="11" height="7.500" rx="1"/><path d="M3.500 6.500V4a3 3 0 0 1 6 0v2.500"/></svg>The details</a>
+      <button class="navlink" id="leave" type="button" hidden>Lock</button>
+    </nav>
   </div>
 </header>
 
@@ -79,7 +95,7 @@
       <h1>The <em>details</em></h1>
       <p class="say">Enter the access code from your invitation.</p>
       <div class="field"><label for="code">Access code</label><input id="code" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" required></div>
-      <button class="btn gold" type="submit" id="go">Enter</button>
+      <button class="apply" type="submit" id="go">Enter</button>
       <p class="msg" id="msg" role="alert"></p>
     </form>
   </section>
@@ -87,8 +103,8 @@
 </main>
 
 <footer>
-  <a class="brand" href="../">GOLI <b>GALA</b></a>
-  <p>The Second Annual &nbsp;·&nbsp; Goli Nutrition</p>
+  <a class="brand" href="../">THE GOLI <b>GALA</b></a>
+  <p>Second Annual &nbsp;·&nbsp; <span class="goli">Goli Nutrition</span></p>
 </footer>
 
 <script src="../config.js"></script>
@@ -111,7 +127,7 @@
     var c = $('content'); c.textContent = '';
 
     var top = el('section', 'sec top'), tw = el('div', 'wrap'), h1 = el('h1');
-    add(h1, el('small', '', 'The Second Annual'), document.createTextNode('GOLI GALA'));
+    add(h1, el('small', '', 'Second Annual'), document.createTextNode('THE GOLI GALA'));
     var about = el('div', 'about'); d.about.forEach(function (p) { about.appendChild(el('p', '', p)); });
     var facts = el('dl', 'facts'); d.facts.forEach(function (f) { facts.appendChild(add(el('div'), el('dt', '', f[0]), el('dd', '', f[1]))); });
     add(tw, el('p', 'eyebrow c', 'The details'), h1, about, facts); top.appendChild(tw); c.appendChild(top);
@@ -122,8 +138,8 @@
 
     var ve = el('section', 'sec venue'), vw = el('div', 'wrap'), left = el('div'), addr = el('p', 'addr');
     d.venue.lines.forEach(function (l, i) { if (i) addr.appendChild(el('br')); addr.appendChild(document.createTextNode(l)); });
-    var cta = el('div', 'cta'), dir = el('a', 'btn gold', 'Get directions'); dir.href = d.venue.map; dir.target = '_blank'; dir.rel = 'noopener';
-    var cal = el('a', 'btn line', 'Add to calendar'), k = d.calendar;
+    var cta = el('div', 'cta'), dir = el('a', 'apply', 'Get directions'); dir.href = d.venue.map; dir.target = '_blank'; dir.rel = 'noopener';
+    var cal = el('a', 'apply', 'Add to calendar'), k = d.calendar;
     var esc = function (s) { return String(s).replace(/([,;\\])/g, '\\$1'); };
     cal.href = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Goli Gala//EN', 'BEGIN:VEVENT', 'UID:goli-gala-2027@thegoligala2027.com', 'DTSTAMP:' + new Date().toISOString().replace(/[-:]|\.\d{3}/g, ''), 'DTSTART:' + k.start, 'DTEND:' + k.end, 'SUMMARY:' + esc(k.title), 'LOCATION:' + esc(k.location), 'DESCRIPTION:' + esc(k.text), 'END:VEVENT', 'END:VCALENDAR'].join('\r\n'));
     cal.download = 'goli-gala-2027.ics';
