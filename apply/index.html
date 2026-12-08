@@ -22,7 +22,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../site.css?v=6">
+<link rel="stylesheet" href="../site.css?v=7">
 </head>
 <body>
 
@@ -47,7 +47,7 @@
       <div id="formview">
       <div class="intro">
         <p class="first">The <span class="r">red</span> carpet awaits…</p>
-        <p class="when">March 2, 2027 &nbsp;·&nbsp; Los Angeles, California</p>
+        <p class="when">March 2, 2027 &nbsp;·&nbsp; Anaheim, California</p>
         <p>Welcome to the official application for our Second Annual Goli Gala!</p>
         <p>An unforgettable evening of celebration, recognition, and exclusive surprises, all dedicated to our incredible creator community.</p>
         <p>Last year, we received over 100,000 creator sign-ups for just 600 spots! This year, we’re going bigger than ever.</p>
@@ -71,10 +71,9 @@
           <div class="field"><label for="a-email">Email</label><input id="a-email" name="email" type="email" autocomplete="email" required maxlength="160" autocapitalize="none"></div>
         </div>
         <div class="noms">
-          <p class="nomhead">Your nominations <span>(optional)</span></p>
-          <p class="nomsay">Nominate your favorite creators for this year’s awards.</p>
+          <p class="nomhead">Your nominations</p>
+          <p class="nomsay">Nominate one creator for each award.</p>
           <div id="noms"></div>
-          <button class="addnom" type="button" id="addnom">Add another nomination</button>
         </div>
         <div class="trap" aria-hidden="true"><label>Website<input name="site" tabindex="-1" autocomplete="off"></label></div>
         <div class="send">
@@ -113,27 +112,30 @@
   var COMMUNITIES = ["6-Figure Creator", "Creator Corner", "Social Army", "Brand Collab", "Evolution", "Media Labs", "TikTok Titans", "Brands Meet Creators", "Affiliate Formula", "Carter Pulse", "Outlandish", "Dio-T", "Apex", "Joy Media", "Borg Rise", "Prosper", "NexMale", "Euka", "Moment IQ", "Creator Bridge", "Crowned Legacy", "2379", "Creator Protocool", "Miss Affiliate", "DCA", "Attention Economy", "Creator Lynx", "CreatorHaven", "Ravyn", "Social Experiment", "THC", "BE STILL", "On Socials Collective", "Fast Track clubhosue"];
   function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
   function select(label, first, list) { var s = el('select'); s.setAttribute('aria-label', label); var o = el('option', '', first); o.value = ''; s.appendChild(o); list.forEach(function (v) { s.appendChild(el('option', '', v)); }); return s; }
-  function field(label, node) { var f = el('div', 'field'); var l = el('label', '', label); f.appendChild(l); f.appendChild(node); l.addEventListener('click', function () { node.focus(); }); return f; }
-  function addNom() {
-    var row = el('div', 'nom'), cat = select('Award category', 'Select a category', CATEGORIES), comm = select('Creator community', 'Select a community', COMMUNITIES);
-    var name = el('input'), handle = el('input'); name.maxLength = 120; handle.maxLength = 80; handle.autocapitalize = 'none'; handle.spellcheck = false;
-    var fc = field('Award category', cat), fn = field('Full name', name), fh = field('Social media handle', handle), fm = field('Creator community', comm);
-    fc.classList.add('full'); fm.classList.add('full'); fm.hidden = true;
-    cat.addEventListener('change', function () { var c = cat.value === COMMUNITY_CATEGORY; fm.hidden = !c; fn.hidden = c; fh.hidden = c; [cat, comm, name, handle].forEach(function (i) { i.classList.remove('bad'); }); });
-    row.appendChild(fc); row.appendChild(fn); row.appendChild(fh); row.appendChild(fm);
+  // one row per award: its name, then the nominee
+  CATEGORIES.forEach(function (cat, n) {
+    var row = el('div', 'nom'), isComm = cat === COMMUNITY_CATEGORY;
+    var head = el('p', 'nomcat'); head.appendChild(el('span', '', (n < 9 ? '0' : '') + (n + 1))); head.appendChild(document.createTextNode(cat)); row.appendChild(head);
+    var name, handle, comm;
+    if (isComm) {
+      comm = select(cat + ', community', 'Select a community', COMMUNITIES); comm.className = 'full'; row.appendChild(comm);
+    } else {
+      name = el('input'); handle = el('input'); name.maxLength = 120; handle.maxLength = 80; handle.autocapitalize = 'none'; handle.spellcheck = false;
+      name.placeholder = 'Full name'; handle.placeholder = 'Social media handle';
+      name.setAttribute('aria-label', cat + ', nominee full name'); handle.setAttribute('aria-label', cat + ', nominee social media handle');
+      row.appendChild(name); row.appendChild(handle);
+    }
     row.read = function () {
-      var c = cat.value === COMMUNITY_CATEGORY, blank = !cat.value && !name.value.trim() && !handle.value.trim();
-      if (blank) return { skip: true };
-      var need = c ? [cat, comm] : [cat, name, handle], bad = null;
-      need.forEach(function (i) { var b = !i.value.trim(); i.classList.toggle('bad', b); if (b && !bad) bad = i; });
-      return bad ? { bad: bad } : { value: { category: cat.value, name: c ? '' : name.value.trim(), handle: c ? '' : handle.value.trim(), community: c ? comm.value : '' } };
+      if (isComm) return comm.value ? { value: { category: cat, name: '', handle: '', community: comm.value } } : { skip: true };
+      var a = name.value.trim(), b = handle.value.trim();
+      name.classList.remove('bad'); handle.classList.remove('bad');
+      if (!a && !b) return { skip: true };
+      if (!a) { name.classList.add('bad'); return { bad: name }; }
+      if (!b) { handle.classList.add('bad'); return { bad: handle }; }
+      return { value: { category: cat, name: a, handle: b, community: '' } };
     };
     box.appendChild(row);
-    if (box.children.length >= 16) $('addnom').hidden = true;
-    return cat;
-  }
-  addNom();
-  $('addnom').addEventListener('click', function () { addNom().focus(); });
+  });
 
   form.addEventListener('submit', function (e) {
     e.preventDefault();

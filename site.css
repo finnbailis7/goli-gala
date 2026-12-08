@@ -157,3 +157,18 @@ html{scrollbar-width:thin;scrollbar-color:#4A3F24 #050505}
 .page .done .next p{color:var(--cream);margin:0 0 14px}
 .page .done .next b{font-weight:400;color:var(--gold2)}
 .page .done .fine{font-size:13px;color:#8F8775;margin:22px auto 0}
+
+/* nominations: one compact row per award */
+.nomsay{margin-bottom:30px}
+.nom{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;padding:0 0 22px;margin:0 0 22px;border-bottom:1px solid #1A1813}
+.nom:last-child{border-bottom:0;margin-bottom:0;padding-bottom:0}
+.nomcat{grid-column:1/-1;margin:0;font-family:var(--serif);font-size:clamp(19px,2.2vw,22px);color:var(--cream);display:flex;align-items:baseline;gap:12px}
+.nomcat span{font-family:var(--sans);font-size:10px;letter-spacing:.2em;color:#6F6654;font-variant-numeric:tabular-nums}
+.nom input,.nom select{width:100%;font:300 16px var(--sans);color:var(--cream);background-color:transparent;border:1px solid #2B2720;border-radius:2px;padding:13px 14px}
+.nom select{-webkit-appearance:none;appearance:none;cursor:pointer;padding-right:40px;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23C9A24B' stroke-width='1.4'/%3E%3C/svg%3E") right 14px center no-repeat}
+.nom select option{background:#12100C;color:#F3E7C6}
+.nom .full{grid-column:1/-1}
+.nom input::placeholder{color:#6F6654}
+.nom input:focus,.nom select:focus{outline:none;border-color:var(--gold)}
+.nom input.bad,.nom select.bad{border-color:#B4553F}
+@media(max-width:560px){.nom{grid-template-columns:1fr}}
