@@ -142,3 +142,18 @@ html{scrollbar-width:thin;scrollbar-color:#4A3F24 #050505}
 .page .intro .first .r{color:#E3262E}
 .page .intro .when{font-size:11px;letter-spacing:.3em;margin:0 0 26px}
 .page .intro .fine{font-size:13px;color:#8F8775;margin:22px auto 0;max-width:46ch}
+
+/* nominations inside the application */
+.noms{margin-top:38px;padding-top:32px;border-top:1px solid #1F1C16}
+.nomhead{font-family:var(--serif);font-size:clamp(24px,3vw,28px);color:var(--cream);margin:0;text-align:center}
+.nomhead span{font-family:var(--sans);font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:#8F8775;margin-left:8px;vertical-align:middle}
+.nomsay{text-align:center;color:#A39A84;font-size:15px;margin:8px 0 26px}
+.nom{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding-bottom:24px;margin-bottom:24px;border-bottom:1px solid #1A1813}
+.nom .full{grid-column:1/-1}
+@media(max-width:560px){.nom{grid-template-columns:1fr}}
+.addnom{display:block;margin:0 auto;background:none;border:0;border-bottom:1px solid rgba(201,162,75,.45);padding:0 0 6px;font:400 11px var(--sans);letter-spacing:.26em;text-transform:uppercase;color:var(--gold2);cursor:pointer}
+.addnom:hover{color:var(--cream);border-color:var(--gold2)}
+.page .done .next{max-width:46ch;margin:26px auto 0;padding-top:26px;border-top:1px solid #1F1C16}
+.page .done .next p{color:var(--cream);margin:0 0 14px}
+.page .done .next b{font-weight:400;color:var(--gold2)}
+.page .done .fine{font-size:13px;color:#8F8775;margin:22px auto 0}

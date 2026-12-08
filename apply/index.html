@@ -22,7 +22,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../site.css?v=5">
+<link rel="stylesheet" href="../site.css?v=6">
 </head>
 <body>
 
@@ -30,7 +30,6 @@
   <div class="wrap">
     <a class="brand" href="../" aria-label="The Goli Gala home">THE GOLI <b>GALA</b></a>
     <nav class="navlinks" aria-label="Pages">
-      <a class="navlink" href="../nominations/">Nominate</a>
       <a class="navlink on" href="./" aria-current="page">Apply</a>
       <a class="navlink" href="../details/"><svg width="13" height="15" viewBox="0 0 13 15" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><rect x="1" y="6.500" width="11" height="7.500" rx="1"/><path d="M3.500 6.500V4a3 3 0 0 1 6 0v2.500"/></svg>The details</a>
     </nav>
@@ -66,10 +65,16 @@
           <div class="field"><label for="a-state">State/Province</label><input id="a-state" name="state" autocomplete="address-level1" required maxlength="100"></div>
           <div class="field"><label for="a-zip">ZIP/Postal Code</label><input id="a-zip" name="zip" autocomplete="postal-code" required maxlength="20"></div>
           <div class="field"><label for="a-tiktok">Tik Tok Handle</label><input id="a-tiktok" name="tiktok" required maxlength="60" autocapitalize="none" spellcheck="false"></div>
-          <div class="field full"><label for="a-gmv">What’s your total GMV over the last 30 days?</label><input id="a-gmv" name="gmv" required maxlength="60" inputmode="decimal"></div>
+          <div class="field full"><label for="a-gmv">What’s your total GMV over the last 30 days?</label><select id="a-gmv" name="gmv" required><option value="">Select a range</option><option>$0 to $1K</option><option>$1K to $5K</option><option>$5K to $25K</option><option>$25K to $60K</option><option>$60K to $150K</option><option>$150K to $400K</option><option>$400K to $1MM</option><option>$1MM+</option></select></div>
           <div class="field full"><label for="a-community">Creator community (optional)</label><select id="a-community" name="community"><option value="">Select your community</option><option>6-Figure Creator</option><option>Creator Corner</option><option>Social Army</option><option>Brand Collab</option><option>Evolution</option><option>Media Labs</option><option>TikTok Titans</option><option>Brands Meet Creators</option><option>Affiliate Formula</option><option>Carter Pulse</option><option>Outlandish</option><option>Dio-T</option><option>Apex</option><option>Joy Media</option><option>Borg Rise</option><option>Prosper</option><option>NexMale</option><option>Euka</option><option>Moment IQ</option><option>Creator Bridge</option><option>Crowned Legacy</option><option>2379</option><option>Creator Protocool</option><option>Miss Affiliate</option><option>DCA</option><option>Attention Economy</option><option>Creator Lynx</option><option>CreatorHaven</option><option>Ravyn</option><option>Social Experiment</option><option>THC</option><option>BE STILL</option><option>On Socials Collective</option><option>Fast Track clubhosue</option></select></div>
           <div class="field"><label for="a-phone">Phone Number</label><input id="a-phone" name="phone" type="tel" autocomplete="tel" required maxlength="40"></div>
           <div class="field"><label for="a-email">Email</label><input id="a-email" name="email" type="email" autocomplete="email" required maxlength="160" autocapitalize="none"></div>
+        </div>
+        <div class="noms">
+          <p class="nomhead">Your nominations <span>(optional)</span></p>
+          <p class="nomsay">Nominate your favorite creators for this year’s awards.</p>
+          <div id="noms"></div>
+          <button class="addnom" type="button" id="addnom">Add another nomination</button>
         </div>
         <div class="trap" aria-hidden="true"><label>Website<input name="site" tabindex="-1" autocomplete="off"></label></div>
         <div class="send">
@@ -82,7 +87,12 @@
         <div class="seal" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></div>
         <h2 tabindex="-1" id="doneh">Application received</h2>
         <div id="nowrap" hidden><p class="nolabel">Application No.</p><p class="no" id="no"></p></div>
-        <p>Submitting this form does not guarantee attendance. Selected creators will receive their official Golden Ticket and exclusive event details via email.</p>
+        <div class="next">
+          <p>We received your application for a Golden Ticket to The Goli Gala!</p>
+          <p>Be sure to post a video sharing why you want to attend The Goli Gala and don’t forget to give a shout-out to the creators you nominated! Use <b>#GoliGala</b> and <b>#GoliGalaNominees</b>.</p>
+          <p>We can’t wait to see your video.</p>
+        </div>
+        <p class="fine">Submitting this form does not guarantee attendance. Selected creators will receive their official Golden Ticket and exclusive event details via email.</p>
       </div>
     </div>
   </div>
@@ -90,25 +100,52 @@
 
 <footer>
   <a class="brand" href="../">THE GOLI <b>GALA</b></a>
-  <p>Second Annual &nbsp;·&nbsp; <span class="goli">Goli Nutrition</span></p>
+  <p>Second Annual</p>
 </footer>
 
 <script src="../config.js"></script>
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
-  var form = $('form'), msg = $('msg'), send = $('send');
+  var form = $('form'), msg = $('msg'), send = $('send'), box = $('noms');
+  var CATEGORIES = ["Shoppable Video Creator of the Year", "Best Live Creator", "Best Skit Creator", "Best Faceless Creator", "Breakout Creator of 2025", "Best Production / Visuals", "Best Educational Content", "Best Viral Trendsetter", "Best Storytelling Content", "Creator Coach of the Year", "Goli Legacy Award", "Goli Spanish Legacy Award", "Omni-Channel Creator of the Year", "Best Celebrity Shoppable Live", "Creator Platform of the Year", "Creator Community of the Year"];
+  var COMMUNITY_CATEGORY = 'Creator Community of the Year';
+  var COMMUNITIES = ["6-Figure Creator", "Creator Corner", "Social Army", "Brand Collab", "Evolution", "Media Labs", "TikTok Titans", "Brands Meet Creators", "Affiliate Formula", "Carter Pulse", "Outlandish", "Dio-T", "Apex", "Joy Media", "Borg Rise", "Prosper", "NexMale", "Euka", "Moment IQ", "Creator Bridge", "Crowned Legacy", "2379", "Creator Protocool", "Miss Affiliate", "DCA", "Attention Economy", "Creator Lynx", "CreatorHaven", "Ravyn", "Social Experiment", "THC", "BE STILL", "On Socials Collective", "Fast Track clubhosue"];
+  function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+  function select(label, first, list) { var s = el('select'); s.setAttribute('aria-label', label); var o = el('option', '', first); o.value = ''; s.appendChild(o); list.forEach(function (v) { s.appendChild(el('option', '', v)); }); return s; }
+  function field(label, node) { var f = el('div', 'field'); var l = el('label', '', label); f.appendChild(l); f.appendChild(node); l.addEventListener('click', function () { node.focus(); }); return f; }
+  function addNom() {
+    var row = el('div', 'nom'), cat = select('Award category', 'Select a category', CATEGORIES), comm = select('Creator community', 'Select a community', COMMUNITIES);
+    var name = el('input'), handle = el('input'); name.maxLength = 120; handle.maxLength = 80; handle.autocapitalize = 'none'; handle.spellcheck = false;
+    var fc = field('Award category', cat), fn = field('Full name', name), fh = field('Social media handle', handle), fm = field('Creator community', comm);
+    fc.classList.add('full'); fm.classList.add('full'); fm.hidden = true;
+    cat.addEventListener('change', function () { var c = cat.value === COMMUNITY_CATEGORY; fm.hidden = !c; fn.hidden = c; fh.hidden = c; [cat, comm, name, handle].forEach(function (i) { i.classList.remove('bad'); }); });
+    row.appendChild(fc); row.appendChild(fn); row.appendChild(fh); row.appendChild(fm);
+    row.read = function () {
+      var c = cat.value === COMMUNITY_CATEGORY, blank = !cat.value && !name.value.trim() && !handle.value.trim();
+      if (blank) return { skip: true };
+      var need = c ? [cat, comm] : [cat, name, handle], bad = null;
+      need.forEach(function (i) { var b = !i.value.trim(); i.classList.toggle('bad', b); if (b && !bad) bad = i; });
+      return bad ? { bad: bad } : { value: { category: cat.value, name: c ? '' : name.value.trim(), handle: c ? '' : handle.value.trim(), community: c ? comm.value : '' } };
+    };
+    box.appendChild(row);
+    if (box.children.length >= 16) $('addnom').hidden = true;
+    return cat;
+  }
+  addNom();
+  $('addnom').addEventListener('click', function () { addNom().focus(); });
+
   form.addEventListener('submit', function (e) {
     e.preventDefault();
-    var fields = {}, firstBad = null;
-    form.querySelectorAll('.field input').forEach(function (i) {
+    var fields = {}, firstBad = null, noms = [];
+    form.querySelectorAll('.fields .field input, .fields .field select').forEach(function (i) {
       var v = i.value.trim(), bad = (i.required && !v) || (i.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v));
       i.classList.toggle('bad', bad); if (bad && !firstBad) firstBad = i; fields[i.name] = v;
     });
-    fields.community = form.elements.community.value;
+    [].forEach.call(box.children, function (row) { var r = row.read(); if (r.bad && !firstBad) firstBad = r.bad; if (r.value) noms.push(r.value); });
     if (firstBad) { msg.textContent = firstBad.type === 'email' && firstBad.value.trim() ? 'Please enter a valid email address.' : 'Please complete every field.'; firstBad.focus(); return; }
     msg.textContent = ''; send.disabled = true; send.textContent = 'Sending';
-    fetch(window.GALA_API, { method: 'POST', body: JSON.stringify({ action: 'apply', fields: fields, site: form.elements.site.value }) })
+    fetch(window.GALA_API, { method: 'POST', body: JSON.stringify({ action: 'apply', fields: fields, nominations: noms, site: form.elements.site.value }) })
       .then(function (r) { return r.json(); })
       .then(function (r) {
         if (!r.ok) throw new Error(r.error || 'failed');
