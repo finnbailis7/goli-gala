@@ -15,7 +15,7 @@
 <meta property="og:site_name" content="The Goli Gala">
 <meta property="og:title" content="The Goli Gala">
 <meta property="og:description" content="Second Annual. 2027.">
-<meta property="og:image" content="https://thegoligala2027.com/img/share.jpg">
+<meta property="og:image" content="https://goligala.com/img/share.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -141,7 +141,7 @@
     var cta = el('div', 'cta'), dir = el('a', 'apply', 'Get directions'); dir.href = d.venue.map; dir.target = '_blank'; dir.rel = 'noopener';
     var cal = el('a', 'apply', 'Add to calendar'), k = d.calendar;
     var esc = function (s) { return String(s).replace(/([,;\\])/g, '\\$1'); };
-    cal.href = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Goli Gala//EN', 'BEGIN:VEVENT', 'UID:goli-gala-2027@thegoligala2027.com', 'DTSTAMP:' + new Date().toISOString().replace(/[-:]|\.\d{3}/g, ''), 'DTSTART:' + k.start, 'DTEND:' + k.end, 'SUMMARY:' + esc(k.title), 'LOCATION:' + esc(k.location), 'DESCRIPTION:' + esc(k.text), 'END:VEVENT', 'END:VCALENDAR'].join('\r\n'));
+    cal.href = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Goli Gala//EN', 'BEGIN:VEVENT', 'UID:goli-gala-2027@goligala.com', 'DTSTAMP:' + new Date().toISOString().replace(/[-:]|\.\d{3}/g, ''), 'DTSTART:' + k.start, 'DTEND:' + k.end, 'SUMMARY:' + esc(k.title), 'LOCATION:' + esc(k.location), 'DESCRIPTION:' + esc(k.text), 'END:VEVENT', 'END:VCALENDAR'].join('\r\n'));
     cal.download = 'goli-gala-2027.ics';
     add(cta, dir, cal);
     add(left, head('The venue', d.venue.name.split(' ')[0], d.venue.name.split(' ').slice(1).join(' ')), addr, el('p', 'note', d.venue.note), cta);
