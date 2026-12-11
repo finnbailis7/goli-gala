@@ -137,6 +137,18 @@
     box.appendChild(row);
   });
 
+  // One key per visit. If a send fails before an answer comes back, the page tries twice more by itself,
+  // and the key stops a repeat from being recorded as a second application.
+  var KEY = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).slice(2);
+  function post(body, attempt) {
+    return fetch(window.GALA_API, { method: 'POST', body: body })
+      .then(function (r) { return r.json(); })
+      .catch(function (err) {
+        if (attempt >= 2) throw err;
+        return new Promise(function (go) { setTimeout(go, 1500 * (attempt + 1)); }).then(function () { return post(body, attempt + 1); });
+      });
+  }
+
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     var fields = {}, firstBad = null, noms = [];
@@ -147,8 +159,7 @@
     [].forEach.call(box.children, function (row) { var r = row.read(); if (r.bad && !firstBad) firstBad = r.bad; if (r.value) noms.push(r.value); });
     if (firstBad) { msg.textContent = firstBad.type === 'email' && firstBad.value.trim() ? 'Please enter a valid email address.' : 'Please complete every field.'; firstBad.focus(); return; }
     msg.textContent = ''; send.disabled = true; send.textContent = 'Sending';
-    fetch(window.GALA_API, { method: 'POST', body: JSON.stringify({ action: 'apply', fields: fields, nominations: noms, site: form.elements.site.value }) })
-      .then(function (r) { return r.json(); })
+    post(JSON.stringify({ action: 'apply', key: KEY, fields: fields, nominations: noms, site: form.elements.site.value }), 0)
       .then(function (r) {
         if (!r.ok) throw new Error(r.error || 'failed');
         if (r.no) { $('no').textContent = String(r.no); $('nowrap').hidden = false; }
